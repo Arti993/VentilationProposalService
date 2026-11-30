@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   inputs: [] as Array<Array<{ content: unknown }>>,
   actor: { userId: "user-a", orgId: "org-a" } as { userId: string; orgId: string } | null,
   access: true,
+  saveGate: null as Promise<void> | null,
   accessChecks: 0,
 
 }));
@@ -20,7 +21,7 @@ vi.mock("@/lib/limits/usage", () => ({ consume: async () => ({ allowed: true, he
 vi.mock("@/db/repositories/chatMessages", () => ({
   canAccessConversation: async () => { mocks.accessChecks++; return mocks.access; },
   readHistory: async (id: string) => mocks.turns.filter((t) => t.conversationId === id),
-  appendMessage: async (turn: typeof mocks.turns[number]) => { await Promise.resolve(); mocks.turns.push(turn); },
+  appendMessage: async (turn: typeof mocks.turns[number]) => { await mocks.saveGate; mocks.turns.push(turn); },
 }));
 vi.mock("@/lib/auth/guard", () => ({ getActor: async () => mocks.actor, viewerOrganization: () => mocks.actor?.orgId ?? "demo" }));
 vi.mock("../_lib/price", () => ({ getPrice: vi.fn() }));
@@ -35,8 +36,24 @@ async function ask(question: string, extra = {}) {
   const done = /event: done\ndata: (.+)/.exec(text);
   return { res, text, done: done ? JSON.parse(done[1]) : null };
 }
-beforeEach(() => { mocks.turns = []; mocks.inputs = []; mocks.actor = { userId: "user-a", orgId: "org-a" }; mocks.access = true; mocks.accessChecks = 0; });
+beforeEach(() => { mocks.turns = []; mocks.inputs = []; mocks.actor = { userId: "user-a", orgId: "org-a" }; mocks.access = true; mocks.accessChecks = 0; mocks.saveGate = null; });
 describe("chat history and SSE follow-ups", () => {
+  it("shows the answer while persistence is blocked, but emits done only after both turns are saved", async () => {
+    let release!: () => void;
+    mocks.saveGate = new Promise<void>((resolve) => { release = resolve; });
+    const response = await POST(new Request("http://localhost/api/chat", { method: "POST", body: JSON.stringify({ question: "Есть отвод 250?", conversationId: nonce }) }));
+    const reader = response.body!.getReader();
+    const first = new TextDecoder().decode((await reader.read()).value);
+    expect(first).toContain("event: answer");
+    expect(first).not.toContain("follow_up_questions");
+    expect(first).not.toContain("event: done");
+    expect(mocks.inputs).toHaveLength(1);
+    expect(mocks.turns).toHaveLength(0);
+    release();
+    const last = new TextDecoder().decode((await reader.read()).value);
+    expect(last).toContain("event: done");
+    expect(mocks.turns.map((t) => t.role)).toEqual(["user", "assistant"]);
+  });
   it("uses trusted previous turns on the next question and stores only the clean answer before done", async () => {
     const first = await ask("Есть отвод 250?");
     expect(first.done.suggestions).toContain("Какие размеры есть?");
