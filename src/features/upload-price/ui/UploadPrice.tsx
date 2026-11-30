@@ -46,7 +46,9 @@ interface Props {
    * тестовому». Там загрузка — не настройка, а снятие блокирующего
    * предупреждения, поэтому и тон другой.
    */
-  variant?: "card" | "notice";
+  variant?: "card" | "notice" | "settings";
+  hasOwnPrice?: boolean;
+  onBusy?: (busy: boolean) => void;
 }
 
 type Phase =
@@ -62,12 +64,14 @@ function columnLabel(index: number | null): string {
   return `${index + 1}-я колонка`;
 }
 
-export function UploadPrice({ onUploaded, variant = "card" }: Props) {
+export function UploadPrice({ onUploaded, variant = "card", hasOwnPrice = true, onBusy }: Props) {
   const $t = useT();
 
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const inputRef = useRef<HTMLInputElement>(null);
   const isNotice = variant === "notice";
+  const isSettings = variant === "settings";
+  const firstUpload = isNotice || !hasOwnPrice;
 
   /** Шаг 1: выбрали файл — показываем, что будем делать. */
   function onPick(event: React.ChangeEvent<HTMLInputElement>) {
@@ -79,13 +83,16 @@ export function UploadPrice({ onUploaded, variant = "card" }: Props) {
   /** Шаг 2: подтвердили — загружаем. */
   async function confirmUpload(file: File) {
     setPhase({ kind: "uploading" });
-    const result = await uploadPrice(file);
-    if (result.ok) {
-      setPhase({ kind: "done", result });
-      onUploaded?.({ fileName: result.fileName, inserted: result.inserted });
-    } else {
-      setPhase({ kind: "failed", result });
-    }
+    onBusy?.(true);
+    try {
+      const result = await uploadPrice(file);
+      if (result.ok) {
+        setPhase({ kind: "done", result });
+        onUploaded?.({ fileName: result.fileName, inserted: result.inserted });
+      } else {
+        setPhase({ kind: "failed", result });
+      }
+    } finally { onBusy?.(false); }
   }
 
   /** Возврат к выбору файла. */
@@ -97,12 +104,12 @@ export function UploadPrice({ onUploaded, variant = "card" }: Props) {
   return (
     <div
       className={
-        isNotice
+        isSettings ? "" : isNotice
           ? "rounded-2xl border border-amber-200 bg-amber-50/60 p-5"
           : "rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
       }
     >
-      <div className="flex items-start gap-3">
+      {!isSettings && <div className="flex items-start gap-3">
         <div
           className={
             isNotice
@@ -127,9 +134,9 @@ export function UploadPrice({ onUploaded, variant = "card" }: Props) {
             ))}
           </p>
         </div>
-      </div>
+      </div>}
 
-      <div className="mt-4">
+      <div className={isSettings ? "" : "mt-4"}>
         {phase.kind === "idle" && (
           <>
             <input
@@ -138,10 +145,13 @@ export function UploadPrice({ onUploaded, variant = "card" }: Props) {
               accept=".xlsx,.xls,.csv"
               onChange={onPick}
               className="sr-only"
+              tabIndex={-1}
+              aria-hidden="true"
               id="price-file"
             />
-            <label
-              htmlFor="price-file"
+            <button
+              type="button"
+              onClick={() => inputRef.current?.click()}
               className={
                 isNotice
                   ? "btn-primary inline-flex cursor-pointer items-center gap-2 px-4 py-2.5 text-sm"
@@ -149,14 +159,14 @@ export function UploadPrice({ onUploaded, variant = "card" }: Props) {
               }
             >
               <Upload className="h-4 w-4" aria-hidden />
-              {$t("Выбрать файл прайса")}</label>
+              {$t(isSettings ? (hasOwnPrice ? "Заменить прайс" : "Загрузить прайс") : "Выбрать файл прайса")}</button>
           </>
         )}
 
         {phase.kind === "confirm" && (
           <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-4">
             <p className="text-sm font-medium text-slate-900">
-              {$t(isNotice
+              {$t(firstUpload
                 ? `Загрузить прайс из файла «${phase.file.name}»?`
                 : `Заменить прайс файлом «${phase.file.name}»?`)}
             </p>
@@ -165,7 +175,7 @@ export function UploadPrice({ onUploaded, variant = "card" }: Props) {
               Человек должен понимать последствие до нажатия, а не после.
             */}
             <p className="mt-1.5 text-sm leading-relaxed text-slate-700">
-              {$t(isNotice
+              {$t(firstUpload
                 ? "Новые расчёты будут использовать загруженный прайс. Ранее сформированные КП сохранят свои цены."
                 : "Новый файл полностью заменит текущий прайс. Ранее сформированные КП сохранят свои цены.")}
             </p>
@@ -193,7 +203,7 @@ export function UploadPrice({ onUploaded, variant = "card" }: Props) {
           <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4">
             <p className="flex items-center gap-2 text-sm font-medium text-slate-900">
               <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden />
-              {$t(isNotice
+              {$t(firstUpload
                 ? `Прайс загружен: ${phase.result.inserted} позиций`
                 : `Прайс заменён: ${phase.result.inserted} позиций`)}
             </p>

@@ -102,7 +102,7 @@ export function SiteHeader() {
           <UserMenu />
 
           <Link prefetch={true} href="/app" className="btn-primary hidden sm:inline-flex">
-            {$t("Попробовать")}<ArrowRight className="h-4 w-4" />
+            {$t("Перейти к расчёту")}<ArrowRight className="h-4 w-4" />
           </Link>
 
           <button
@@ -147,7 +147,7 @@ export function SiteHeader() {
               onClick={() => setOpen(false)}
               className="btn-primary mt-3 min-h-12 w-full"
             >
-              {$t("Попробовать")}<ArrowRight className="h-4 w-4" />
+              {$t("Перейти к расчёту")}<ArrowRight className="h-4 w-4" />
             </Link>
           </nav>
         </div>
