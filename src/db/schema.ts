@@ -22,6 +22,7 @@ import {
   serial,
   customType,
   boolean,
+  uuid,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
@@ -140,9 +141,22 @@ export const priceItems = pgTable(
  * оставалась строка с именем файла — такой мусор не видит никто и не
  * вычистит никогда.
  */
+/** Immutable parsed price snapshots; embeddings are deliberately not archived. */
+export const priceVersions = pgTable("price_versions", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  orgId: text("org_id").notNull(),
+  fileName: text("file_name").notNull(),
+  itemCount: integer("item_count").notNull(),
+  items: jsonb("items").notNull(),
+  source: text("source", { enum: ["upload", "restore", "baseline"] }).notNull(),
+  restoredFrom: uuid("restored_from"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [index("price_versions_org_created_idx").on(t.orgId, t.createdAt, t.id)]);
+
 export const priceMeta = pgTable("price_meta", {
   /** Один прайс на организацию: она и есть ключ */
   orgId: text("org_id").primaryKey(),
+  activeVersionId: uuid("active_version_id"),
   /** Имя файла, который загрузил пользователь */
   fileName: text("file_name").notNull(),
   /** Сколько позиций разобралось — для честного «215 позиций» */

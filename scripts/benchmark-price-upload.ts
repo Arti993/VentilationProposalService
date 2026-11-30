@@ -71,6 +71,8 @@ try {
 } finally {
   await sql.transaction([
     sql`delete from price_items where org_id in (${org}, ${other})`,
+    sql`delete from price_meta where org_id in (${org}, ${other})`,
+    sql`delete from price_versions where org_id in (${org}, ${other})`,
     sql`delete from organization where id in (${org}, ${other})`,
   ]);
 }
