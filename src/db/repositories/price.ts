@@ -27,6 +27,7 @@ import type { PriceItem, ItemType } from "../../lib/price/normalize.ts";
 interface CacheEntry {
   items: PriceItem[];
   loadedAt: number;
+  revision: string | null;
 }
 
 const globalCache = globalThis as unknown as {
@@ -95,13 +96,15 @@ interface PriceRow {
 export async function loadPrice(orgId: string): Promise<PriceItem[]> {
   const cache = cacheMap();
   const cached = cache.get(orgId);
-  if (cached && Date.now() - cached.loadedAt < CACHE_TTL_MS) {
-    return cached.items;
-  }
-
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL не задан");
   const sql = neon(url);
+  // Local invalidation cannot reach other Vercel instances. Check the active
+  // revision before reusing their cached items, including legacy metadata updates.
+  const [meta] = await sql.query("select coalesce(active_version_id::text, 'legacy') || ':' || uploaded_at::text as revision from price_meta where org_id = $1",
+    [orgId], { fetchOptions: { signal: AbortSignal.timeout(15000) } });
+  const revision = meta?.revision as string | undefined;
+  if (revision && cached?.revision === revision && Date.now() - cached.loadedAt < CACHE_TTL_MS) return cached.items;
   const rows = await sql.query(`
     select code, raw_name, price, type, dims, angle, variant, unparsed
       from price_items where org_id = $1 order by code
@@ -130,7 +133,7 @@ export async function loadPrice(orgId: string): Promise<PriceItem[]> {
     if (oldestKey) cache.delete(oldestKey);
   }
 
-  cache.set(orgId, { items, loadedAt: Date.now() });
+  cache.set(orgId, { items, loadedAt: Date.now(), revision: revision ?? null });
   return items;
 }
 
@@ -196,49 +199,13 @@ export async function replacePrice(
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL не задан");
   const sql = neon(url);
-  const queries = [
-    sql`select set_config('statement_timeout', '40s', true),
-               set_config('lock_timeout', '5s', true),
-               set_config('idle_in_transaction_session_timeout', '10s', true),
-               set_config('transaction_timeout', '45s', true)`,
-    // Одновременные загрузки одной организации не могут перемешать прайсы.
-    sql`select pg_advisory_xact_lock(hashtextextended(${orgId}, 0))`,
-    sql`with removed as (
-          delete from price_items where org_id = ${orgId} returning 1
-        ) select count(*)::int as n from removed`,
-  ];
-  for (let offset = 0; offset < items.length; offset += 250) {
-    const batch = items.slice(offset, offset + 250).map((item) => ({
-      code: item.id,
-      raw_name: item.rawName,
-      price: item.price,
-      type: item.type,
-      dims_key: item.dims.join("/"),
-      dims: item.dims,
-      angle: item.angle ?? null,
-      variant: item.variant ?? null,
-      unparsed: item.unparsed ?? null,
-    }));
-    queries.push(sql`
-      insert into price_items (org_id, code, raw_name, price, type, dims_key, dims, angle, variant, unparsed)
-      select ${orgId}, r.code, r.raw_name, r.price, r.type, r.dims_key, r.dims, r.angle, r.variant, r.unparsed
-        from jsonb_to_recordset(${JSON.stringify(batch)}::jsonb) as r(
-          code text, raw_name text, price numeric(12,2), type text, dims_key text,
-          dims jsonb, angle integer, variant text, unparsed text
-        )
-    `);
-  }
-  if (fileName !== undefined) {
-    queries.push(sql`
-      insert into price_meta (org_id, file_name, item_count, uploaded_at)
-      values (${orgId}, ${fileName}, ${items.length}, now())
-      on conflict (org_id) do update
-        set file_name = excluded.file_name, item_count = excluded.item_count, uploaded_at = excluded.uploaded_at
-    `);
-  }
-  const results = await sql.transaction(queries, {
-    fetchOptions: { signal: AbortSignal.timeout(45_000) },
-  });
+  const rows = items.map((item) => ({ code: item.id, raw_name: item.rawName, price: item.price,
+    type: item.type, dims_key: item.dims.join("/"), dims: item.dims, angle: item.angle ?? null,
+    variant: item.variant ?? null, unparsed: item.unparsed ?? null }));
+  const result = await sql.transaction([
+    sql`select set_config('statement_timeout', '40s', true), set_config('lock_timeout', '5s', true)`,
+    sql`select * from replace_versioned_price(${orgId}, ${JSON.stringify(rows)}::jsonb, ${fileName ?? null})`,
+  ], { fetchOptions: { signal: AbortSignal.timeout(45_000) } });
   invalidatePriceCache(orgId);
-  return { inserted: items.length, removed: Number(results[2]?.[0]?.n ?? 0) };
+  return { inserted: Number(result[1][0].inserted), removed: Number(result[1][0].removed) };
 }

@@ -170,8 +170,8 @@ export async function indexPriceInBackground(orgId: string): Promise<IndexResult
   const result = await writeVectors(
     orgId,
     rows
-      .map((row, i) => ({ code: row.code, vector: vectors[i] }))
-      .filter((r): r is { code: string; vector: number[] } => Boolean(r.vector)),
+      .map((row, i) => ({ code: row.code, rowId: row.id, vector: vectors[i] }))
+      .filter((r): r is { code: string; rowId: number; vector: number[] } => Boolean(r.vector)),
   );
 
   indexed = result.written;

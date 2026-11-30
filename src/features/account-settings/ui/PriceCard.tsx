@@ -26,6 +26,8 @@
  */
 import { useState } from "react";
 import { FileSpreadsheet } from "lucide-react";
+import { PriceHistory } from "./PriceHistory";
+import type { RestoredPrice } from "../api/priceHistory";
 import { UploadPrice } from "@features/upload-price";
 
 export interface PriceCardProps {
@@ -59,12 +61,15 @@ export function PriceCard({
    * посчитаны на сервере при открытии страницы и о новой загрузке не
    * знают. `null` — «как в пропсах».
    */
-  const [fresh, setFresh] = useState<{ fileName: string; inserted: number } | null>(null);
+  const [fresh, setFresh] = useState<RestoredPrice | null>(null);
+
+  const [historyBusy, setHistoryBusy] = useState(false);
+  const uploaded = (info: { fileName: string; inserted: number }) => setFresh({ ...info, uploadedAt: new Date().toISOString() });
 
   const loaded = hasOwnPrice || fresh !== null;
   const shownName = fresh?.fileName ?? fileName;
   const shownCount = fresh?.inserted ?? itemCount ?? total;
-  const shownDate = fresh ? null : formatDate(uploadedAt);
+  const shownDate = formatDate(fresh?.uploadedAt ?? uploadedAt);
 
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
@@ -108,12 +113,12 @@ export function PriceCard({
                 <summary className="cursor-pointer select-none px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">
                   Заменить прайс
                 </summary>
-                <div className="border-t border-slate-200 p-4">
+                <fieldset disabled={historyBusy} className="border-t border-slate-200 p-4 disabled:opacity-60">
                   <UploadPrice
                     variant="card"
-                    onUploaded={(info) => setFresh({ fileName: info.fileName, inserted: info.inserted })}
+                    onUploaded={uploaded}
                   />
-                </div>
+                </fieldset>
               </details>
             </>
           ) : (
@@ -124,11 +129,12 @@ export function PriceCard({
               <div className="mt-4">
                 <UploadPrice
                   variant="card"
-                  onUploaded={(info) => setFresh({ fileName: info.fileName, inserted: info.inserted })}
+                  onUploaded={uploaded}
                 />
               </div>
             </>
           )}
+          <PriceHistory revision={fresh?.uploadedAt ?? "initial"} onRestored={setFresh} onBusy={setHistoryBusy} />
         </div>
       </div>
     </section>

@@ -95,6 +95,7 @@ function packVector(vector: number[]): string {
 }
 
 export interface VectorRow {
+  rowId: number;
   /** Код позиции внутри организации — по нему находим строку. */
   code: string;
   /** Вектор размерностью 1024 (см. `EMBED_DIM`). */
@@ -142,8 +143,8 @@ export async function writeVectors(
                 embedded_at = now()
           where org_id = $1
             and code = $2
-            and embedding is null`,
-        [orgId, row.code, packVector(row.vector)],
+            and embedding is null and id = $4`,
+        [orgId, row.code, packVector(row.vector), row.rowId],
       );
       if (result.rowCount && result.rowCount > 0) written += 1;
     } catch (e) {
