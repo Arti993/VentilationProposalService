@@ -82,6 +82,7 @@ export function ChatPanel({
   const conversationRef = useRef<string | null>(null);
   const sendingRef = useRef(false);
   const [busy, setBusy] = useState(false);
+  const [answerReady, setAnswerReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
   /** Шаги текущего ответа: «смотрю прайс», «готовлю ответ» */
   const [steps, setSteps] = useState<ChatStep[]>([]);
@@ -103,11 +104,19 @@ export function ChatPanel({
       setMessages((m) => [...m, { role: "user", text: q }]);
       setSteps([]);
       setBusy(true);
+      setAnswerReady(false);
+      let answerShown = false;
 
       try {
         // История на сервере: он читает её по conversationId и сам решает,
         // что показать модели. Браузер присылает только новые слова.
         const res = await askAgent(q, {
+          onAnswer: ({ answer, ms }) => {
+            if (answerShown) return;
+            answerShown = true;
+            setMessages((m) => [...m, { role: "assistant", text: answer, ms }]);
+            setAnswerReady(true);
+          },
           sessionId,
           conversationId: sessionId ?? conversationRef.current,
           /**
@@ -124,7 +133,7 @@ export function ChatPanel({
               return next;
             }),
         });
-        setMessages((m) => [...m, { role: "assistant", text: res.answer, ms: res.ms }]);
+        if (!answerShown) setMessages((m) => [...m, { role: "assistant", text: res.answer, ms: res.ms }]);
         setFollowups(res.suggestions ?? []);
       } catch (e) {
         setError(requestErrorMessage(e, "Не удалось получить ответ. Попробуйте ещё раз."));
@@ -211,7 +220,7 @@ export function ChatPanel({
           </div>
         ))}
 
-        {busy && (
+        {busy && !answerReady && (
           <div className="flex gap-2.5">
             <div className="mt-0.5 flex h-7 w-7 items-center justify-center rounded-lg bg-accent-50 ring-1 ring-inset ring-accent-600/10">
               <Bot className="h-3.5 w-3.5 text-accent-600" aria-hidden />

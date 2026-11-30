@@ -194,7 +194,7 @@ export async function POST(req: Request): Promise<Response> {
     // Вопрос записываем сразу: если модель не ответит или упадёт,
     // в истории останется, что человек спросил. Иначе следующий
     // запрос увидел бы ответ без вопроса.
-    await appendMessage({
+    const questionSaved = appendMessage({
       conversationId,
       estimateId: body.sessionId ?? null,
       role: "user",
@@ -265,6 +265,10 @@ export async function POST(req: Request): Promise<Response> {
             tokens = tokensFromMessages(lastState.messages);
           }
 
+          // Show the complete, clean answer before waiting for database writes.
+          // The next question remains locked until done, after both turns are saved.
+          send(controller, "answer", { answer, ms: Date.now() - t0 });
+          await questionSaved;
           // Save before the next question becomes available: no race with a quick chip click.
           if (answer) {
             await appendMessage({ conversationId, estimateId: body.sessionId ?? null, role: "assistant", text: answer, toolCalls });
@@ -281,6 +285,7 @@ export async function POST(req: Request): Promise<Response> {
           console.error("[api/chat] поток", msg);
           send(controller, "error", { message: "Не удалось получить ответ. Попробуйте ещё раз." });
         } finally {
+          await questionSaved;
           controller.close();
 
           void recordTokens(ip, tokens.input, tokens.output).catch((e: unknown) => {
