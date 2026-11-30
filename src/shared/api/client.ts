@@ -86,6 +86,8 @@ export async function askAgent(
     conversationId?: string;
     /** Вызывается на каждом шаге: «смотрю прайс», «готовлю ответ» */
     onStep?: (step: ChatStep) => void;
+    /** Complete answer is visible while the server finishes saving history. */
+    onAnswer?: (event: { answer: string; ms: number }) => void;
   } = {},
 ): Promise<ChatResponse> {
   const res = await fetch("/api/chat", {
@@ -145,6 +147,8 @@ export async function askAgent(
 
       if (event === "step") {
         options.onStep?.(parsed as ChatStep);
+      } else if (event === "answer") {
+        options.onAnswer?.(parsed as { answer: string; ms: number });
       } else if (event === "done") {
         const d = parsed as { ms: number; tokens: number; toolCalls: number; answer: string; suggestions?: string[] };
         result = {
