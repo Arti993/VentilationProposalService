@@ -5,6 +5,8 @@
  * строки. Это требует правила webpack с asset/source — без него сборка
  * упадёт на «Module parse failed».
  */
+import { withWorkflow } from "workflow/next";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   experimental: {
@@ -26,4 +28,4 @@ const nextConfig = {
   },
 };
 
-export default nextConfig;
+export default withWorkflow(nextConfig);

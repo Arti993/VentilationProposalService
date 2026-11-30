@@ -28,8 +28,10 @@ import {
   parseWord,
 } from "@/lib/estimate/binary.ts";
 import { processRows } from "@/lib/matcher/hybrid.ts";
-import { appliedSynonyms } from "@/db/repositories/matchFeedback.ts";
-import { buildSynonymTable, rewriteWithSynonym } from "@/lib/matcher/synonyms.ts";
+import { prepareEstimateRows } from "@/lib/estimate/prepare";
+import { queueEstimate } from "@/lib/estimate/queue";
+import { isDemoOrg } from "@/lib/auth/org";
+import { MAX_ESTIMATE_ROWS } from "@shared/lib/estimate-jobs";
 import { createSession } from "@/lib/agent/session.ts";
 import { clientKey, consume, pruneOldCounters } from "@/lib/limits/usage";
 import { getActor, viewerOrganization } from "@/lib/auth/guard";
@@ -200,7 +202,7 @@ export async function POST(req: Request): Promise<NextResponse> {
 
         // Excel уже разобран в структуру — текстовый парсер не нужен.
         // Превращаем строки в общий формат EstimateRow.
-        return await processAndRespond(file.name, rows, limit.headers, owner, startedAt);
+        return await processAndRespond(file.name, rows, limit.headers, owner, startedAt, req.headers.get("prefer") === "respond-async" ? req.headers.get("idempotency-key") : null);
       }
 
       case "word": {
@@ -234,7 +236,7 @@ export async function POST(req: Request): Promise<NextResponse> {
       );
     }
 
-    return await processAndRespond(file.name, rows, limit.headers, owner, startedAt);
+    return await processAndRespond(file.name, rows, limit.headers, owner, startedAt, req.headers.get("prefer") === "respond-async" ? req.headers.get("idempotency-key") : null);
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     console.error("[api/estimate]", msg);
@@ -279,7 +281,25 @@ async function processAndRespond(
    * сохранения в базу.
    */
   startedAt: number,
+  requestId: string | null,
 ): Promise<NextResponse> {
+  if (rows.length > MAX_ESTIMATE_ROWS) {
+    return NextResponse.json({ ok: false, error: `В смете больше ${MAX_ESTIMATE_ROWS} позиций. Разделите её на несколько файлов.` }, { status: 422 });
+  }
+  if (requestId && owner.userId && owner.orgId && !isDemoOrg(owner.orgId)) {
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(requestId)) {
+      return NextResponse.json({ ok: false, error: "Некорректный идентификатор загрузки." }, { status: 400 });
+    }
+    try {
+      const job = await queueEstimate(fileName, rows, owner, requestId);
+      return NextResponse.json({ ok: true, job }, { status: 202, headers: { ...headers, "Cache-Control": "private, no-store" } });
+    } catch (e) {
+      if ((e as { code?: string }).code === "P0001") {
+        return NextResponse.json({ ok: false, error: "Уже обрабатываются две сметы. Дождитесь завершения одной из них." }, { status: 429 });
+      }
+      throw e;
+    }
+  }
   // Прайс берём организации-владельца сметы, а не «вообще»: сопоставление
   // идёт по его ценам. У новой организации прайса нет — тогда все строки
   // получат «нет в прайсе», и это честный ответ.
@@ -301,59 +321,7 @@ async function processAndRespond(
    * улучшение, а не обязательное условие. Пустой словарь = работа как
    * раньше.
    */
-  let rowsForMatch = rows;
-  try {
-    const synonyms = await appliedSynonyms(owner.orgId);
-    if (synonyms.length > 0) {
-      const table = buildSynonymTable(synonyms);
-
-      /**
-       * Конфликтующие формулировки исключены из словаря. Логируем их
-       * явно: иначе менеджеры, подтвердившие разные позиции по одной
-       * фразе, никогда не узнают, что их разбор не работает.
-       *
-       * Чинить это должен человек (решить, кто прав), а не код: понять,
-       * чей разбор вернее, у нас нет способа.
-       */
-      if (table.conflicts.length > 0) {
-        console.warn(
-          `[estimate] синонимы: ${table.conflicts.length} конфликт(ов) — ` +
-            table.conflicts
-              .map((c) => `«${c.phrase}» → ${c.codes.join(" / ")}`)
-              .join("; "),
-        );
-      }
-
-      const names = new Map(price.map((p) => [p.id, p.rawName]));
-      /**
-       * Размеры позиций нужны, чтобы не дублировать их в названии.
-       * Без этой карты строка «Воздуховод спиральный 315» превращалась в
-       * «Воздуховод спирально-навивной 315, м.п. 315», и разбор принимал
-       * второй «315» за количество.
-       */
-      const dims = new Map(price.map((p) => [p.id, p.dims]));
-
-      let rewritten = 0;
-      rowsForMatch = rows.map((r) => {
-        const { text, code } = rewriteWithSynonym(r.name, table, names, dims);
-        if (code && text !== r.name) {
-          rewritten += 1;
-          return { ...r, name: text };
-        }
-        return r;
-      });
-
-      if (rewritten > 0) {
-        console.log(`[estimate] синонимы: переписано ${rewritten} из ${rows.length}`);
-      }
-    }
-  } catch (e) {
-    // Не падаем: смета важнее словаря
-    console.error(
-      "[estimate] синонимы недоступны:",
-      e instanceof Error ? e.message : e,
-    );
-  }
+  const rowsForMatch = await prepareEstimateRows(rows, price, owner.orgId);
 
   const results = await processRows(rowsForMatch, price, { concurrency: 3 });
 

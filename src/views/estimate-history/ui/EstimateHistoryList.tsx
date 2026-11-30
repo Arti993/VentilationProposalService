@@ -8,6 +8,8 @@ import { formatMoney } from "@shared/lib/cn";
 import { requestErrorMessage } from "@shared/lib/errors";
 import { DownloadProposal } from "@features/download-proposal";
 
+import { ProcessingEstimates } from "./ProcessingEstimates";
+
 const date = (s: string) => new Intl.DateTimeFormat("ru-RU", { dateStyle: "medium", timeStyle: "short" }).format(new Date(s));
 
 export function EstimateHistoryList() {
@@ -48,7 +50,9 @@ export function EstimateHistoryList() {
     return () => controller.current?.abort();
   }, [query.q, query.revision, load]);
 
+  const refresh = useCallback(() => setQuery(previous => ({ ...previous, revision: previous.revision + 1 })), []);
   return <div className="mt-8 space-y-5">
+    <ProcessingEstimates onSettled={refresh} />
     <form role="search" className="flex gap-2" onSubmit={event => {
       event.preventDefault();
       setQuery(previous => ({ q: draft.trim(), revision: previous.revision + 1 }));

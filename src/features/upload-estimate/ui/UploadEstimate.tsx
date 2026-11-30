@@ -11,7 +11,8 @@ import { requestErrorMessage } from "@shared/lib/errors";
 import { useCallback, useRef, useState, type DragEvent } from "react";
 import { UploadCloud, FileText, Loader2, X, ArrowRight } from "lucide-react";
 import { cn } from "@shared/lib/cn";
-import { uploadEstimate } from "@shared/api/client";
+import { useEstimateUpload } from "../model/useEstimateUpload";
+import { EstimateJobProgress } from "./EstimateJobProgress";
 import type { EstimateSession } from "@entities/estimate/model/types";
 
 interface UploadEstimateProps {
@@ -45,8 +46,7 @@ function formatLabel(name: string): string {
 export function UploadEstimate({ onLoaded }: UploadEstimateProps) {
   const [dragging, setDragging] = useState(false);
   const [file, setFile] = useState<File | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { busy, error, setError, job, submit: upload, retry, forget } = useEstimateUpload(onLoaded);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const pick = useCallback((f: File | null) => {
@@ -78,40 +78,24 @@ export function UploadEstimate({ onLoaded }: UploadEstimateProps) {
 
   const submit = async () => {
     if (!file || busy) return;
-    setBusy(true);
-    setError(null);
-    try {
-      const res = await uploadEstimate(file);
-      onLoaded(res.session);
-    } catch (e) {
-      setError(requestErrorMessage(e, "Не удалось загрузить смету. Проверьте подключение и попробуйте ещё раз."));
-    } finally {
-      setBusy(false);
-    }
+    await upload(file);
   };
 
-  /** Демо-смета: сервер отдаёт файл, мы оборачиваем его в File и грузим как обычный */
   const loadDemo = async (which: "office" | "warehouse") => {
     if (busy) return;
-    setBusy(true);
     setError(null);
     try {
-      const res = await fetch(`/api/demo-estimate?file=${which}`);
-      if (!res.ok) throw new Error("Не удалось открыть пример сметы. Попробуйте ещё раз.");
-      const text = await res.text();
+      const response = await fetch(`/api/demo-estimate?file=${which}`);
+      if (!response.ok) throw new Error("Не удалось открыть пример сметы.");
+      const text = await response.text();
       const name = which === "office" ? "estimate-office.txt" : "estimate-warehouse.csv";
-      const demoFile = new File([text], name, { type: "text/plain" });
-      const up = await uploadEstimate(demoFile);
-      onLoaded(up.session);
-    } catch (e) {
-      setError(requestErrorMessage(e, "Не удалось обработать пример сметы. Попробуйте ещё раз."));
-    } finally {
-      setBusy(false);
-    }
+      await upload(new File([text], name, { type: "text/plain" }));
+    } catch (e) { setError(requestErrorMessage(e, "Не удалось открыть пример сметы.")); }
   };
 
   return (
     <div className="space-y-4">
+      {job && <EstimateJobProgress job={job} busy={busy} onRetry={() => void retry()} onForget={forget} />}
       <div
         onDragOver={(e) => {
           e.preventDefault();
@@ -135,6 +119,7 @@ export function UploadEstimate({ onLoaded }: UploadEstimateProps) {
         */}
         <button
           type="button"
+          disabled={busy}
           onClick={() => inputRef.current?.click()}
           className="flex w-full flex-col items-center gap-3 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 sm:gap-4"
         >
