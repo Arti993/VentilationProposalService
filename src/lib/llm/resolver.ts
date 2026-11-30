@@ -8,6 +8,7 @@
  * Структурированный вывод даёт LangChain: withStructuredOutput + Zod-схема.
  * Модель физически не может вернуть что-то вне схемы.
  */
+import type { Locale } from "../../shared/i18n/config.ts";
 import { z } from "zod";
 import { createChatModel, createResolverPrompt, DEFAULT_RESOLVER_MODEL } from "./client.ts";
 import type { PriceItem } from "../price/normalize.ts";
@@ -185,7 +186,7 @@ const FALLBACK: ResolverOutput = {
  */
 export async function resolveLine(
   input: ResolverInput,
-  opts: { model?: string; maxCandidates?: number } = {},
+  opts: { model?: string; maxCandidates?: number; locale?: Locale } = {},
 ): Promise<ResolverOutput> {
   if (!input.candidates.length) {
     return {
@@ -213,7 +214,7 @@ export async function resolveLine(
     const chain = prompt.pipe(model);
 
     const raw = (await chain.invoke({
-      system: SYSTEM_PROMPT,
+      system: SYSTEM_PROMPT + (opts.locale === "en" ? "\nWrite the reason field in clear English. Preserve the source item names, IDs and numeric values." : ""),
       user: buildUserPrompt({ ...input, candidates }),
     })) as ResolverOutput;
 

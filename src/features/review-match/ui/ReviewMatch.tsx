@@ -1,4 +1,6 @@
 "use client";
+import { useT } from "@shared/i18n/useT";
+
 
 /**
  * Разбор спорной позиции сметы.
@@ -75,6 +77,8 @@ function suggest(price: PriceItem[], name: string): PriceItem[] {
 }
 
 export function ReviewMatch({ position, price, estimateId }: ReviewMatchProps) {
+  const $t = useT();
+
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [chosen, setChosen] = useState<PriceItem | null>(null);
@@ -121,8 +125,7 @@ export function ReviewMatch({ position, price, estimateId }: ReviewMatchProps) {
     return (
       <p className="mt-2 flex items-center gap-1.5 text-2xs text-emerald-700">
         <Check className="h-3 w-3" aria-hidden />
-        Выбор сохранён для следующих расчётов
-      </p>
+        {$t("Выбор сохранён для следующих расчётов")}</p>
     );
   }
 
@@ -134,8 +137,7 @@ export function ReviewMatch({ position, price, estimateId }: ReviewMatchProps) {
         className="mt-2 inline-flex items-center gap-1.5 text-2xs font-medium text-accent-700 underline-offset-2 hover:underline"
       >
         <Lightbulb className="h-3 w-3" aria-hidden />
-        Уточнить соответствие
-      </button>
+        {$t("Уточнить соответствие")}</button>
     );
   }
 
@@ -143,13 +145,12 @@ export function ReviewMatch({ position, price, estimateId }: ReviewMatchProps) {
     <div className="mt-2 rounded-xl border border-slate-200 bg-slate-50/80 p-3">
       <div className="flex items-start justify-between gap-2">
         <p className="text-2xs font-medium text-slate-700">
-          Выберите позицию прайса
-        </p>
+          {$t("Выберите позицию прайса")}</p>
         <button
           type="button"
           onClick={() => setOpen(false)}
           className="text-slate-400 hover:text-slate-600"
-          aria-label="Закрыть"
+          aria-label={$t("Закрыть")}
         >
           <X className="h-3.5 w-3.5" aria-hidden />
         </button>
@@ -164,7 +165,7 @@ export function ReviewMatch({ position, price, estimateId }: ReviewMatchProps) {
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Поиск по названию или размеру"
+          placeholder={$t("Поиск по названию или размеру")}
           className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-8 pr-2.5 text-xs text-slate-900 outline-none placeholder:text-slate-400 focus:border-accent-400 focus:ring-2 focus:ring-accent-100"
         />
       </div>
@@ -172,8 +173,7 @@ export function ReviewMatch({ position, price, estimateId }: ReviewMatchProps) {
       <ul className="mt-2 space-y-1">
         {filtered.length === 0 && (
           <li className="px-1 py-2 text-2xs text-slate-500">
-            Позиции не найдены. Измените запрос или выберите «Позиции в прайсе нет».
-          </li>
+            {$t("Позиции не найдены. Измените запрос или выберите «Позиции в прайсе нет».")}</li>
         )}
         {filtered.map((p) => (
           <li key={p.id}>
@@ -188,7 +188,7 @@ export function ReviewMatch({ position, price, estimateId }: ReviewMatchProps) {
               )}
             >
               <span className="font-medium text-slate-800">{p.rawName}</span>
-              <span className="ml-1.5 tabular text-slate-500">{p.price} ₽</span>
+              <span className="ml-1.5 tabular text-slate-500">{$t(p.price)} ₽</span>
             </button>
           </li>
         ))}
@@ -201,12 +201,12 @@ export function ReviewMatch({ position, price, estimateId }: ReviewMatchProps) {
           disabled={busy}
           className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-2.5 py-1.5 text-2xs font-medium text-white disabled:opacity-50"
         >
-          {busy ? (
+          {$t(busy ? (
             <Loader2 className="h-3 w-3 animate-spin" aria-hidden />
           ) : (
             <Check className="h-3 w-3" aria-hidden />
-          )}
-          {chosen ? "Сохранить выбор" : "Позиции в прайсе нет"}
+          ))}
+          {$t(chosen ? "Сохранить выбор" : "Позиции в прайсе нет")}
         </button>
         {chosen && (
           <button
@@ -214,14 +214,13 @@ export function ReviewMatch({ position, price, estimateId }: ReviewMatchProps) {
             onClick={() => setChosen(null)}
             className="text-2xs text-slate-500 hover:text-slate-700"
           >
-            Сбросить
-          </button>
+            {$t("Сбросить")}</button>
         )}
       </div>
 
       {error && (
         <p className="mt-2 text-2xs text-rose-700" role="alert">
-          {error}
+          {$t(error)}
         </p>
       )}
     </div>

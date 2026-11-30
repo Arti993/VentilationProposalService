@@ -1,4 +1,6 @@
-import Link from "next/link";
+
+import { useT } from "@shared/i18n/useT";
+import Link from "@shared/i18n/navigation";
 import { ArrowRight, ShieldAlert, ShieldCheck, ShieldX } from "lucide-react";
 
 /** Контроль стоимости на каждом этапе подготовки предложения. */
@@ -31,31 +33,30 @@ const LEVELS = [
 ];
 
 export function Precision() {
+  const $t = useT();
+
   return (
     <section id="precision" className="relative overflow-hidden border-t border-slate-200 py-24 lg:py-32">
       {/* Тёмная половина: контраст с остальными секциями и акцент на главном */}
       <div className="mx-auto max-w-7xl px-5 lg:px-8">
         <div className="grid items-start gap-14 lg:grid-cols-2 lg:gap-16">
           <div>
-            <p className="eyebrow">Принцип</p>
+            <p className="eyebrow">{$t("Принцип")}</p>
             <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
-              Контроль цен <br /> перед отправкой КП
-            </h2>
+              {$t("Контроль цен ")}<br /> {$t(" перед отправкой КП")}</h2>
             <p className="mt-5 text-lg leading-relaxed text-slate-600">
-              Каждая рассчитанная цена связана с позицией прайса. Строки без однозначного соответствия выделяются для проверки.
-            </p>
+              {$t("Каждая рассчитанная цена связана с позицией прайса. Строки без однозначного соответствия выделяются для проверки.")}</p>
             <p className="mt-4 text-base leading-relaxed text-slate-600">
-              Проверьте спорные позиции и уточните отсутствующие цены перед отправкой предложения клиенту.
-            </p>
+              {$t("Проверьте спорные позиции и уточните отсутствующие цены перед отправкой предложения клиенту.")}</p>
 
             <div className="mt-9 grid grid-cols-2 gap-4">
               {CONTROLS.map((m) => (
                 <div key={m.label} className="card p-5">
                   <p className="text-2xl font-semibold tracking-tight tabular text-slate-900">
-                    {m.value}
+                    {$t(m.value)}
                   </p>
-                  <p className="mt-1 text-sm font-medium text-slate-700">{m.label}</p>
-                  <p className="mt-1 text-2xs leading-relaxed text-slate-500">{m.hint}</p>
+                  <p className="mt-1 text-sm font-medium text-slate-700">{$t(m.label)}</p>
+                  <p className="mt-1 text-2xs leading-relaxed text-slate-500">{$t(m.hint)}</p>
                 </div>
               ))}
             </div>
@@ -76,8 +77,8 @@ export function Precision() {
                     <Icon className="h-5 w-5" aria-hidden />
                   </div>
                   <div>
-                    <h3 className="text-sm font-semibold text-slate-900">{l.title}</h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{l.text}</p>
+                    <h3 className="text-sm font-semibold text-slate-900">{$t(l.title)}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{$t(l.text)}</p>
                   </div>
                 </div>
               );
@@ -90,11 +91,9 @@ export function Precision() {
             >
               <div>
                 <p className="text-sm font-semibold text-accent-900">
-                  Проверить на своей смете
-                </p>
+                  {$t("Проверить на своей смете")}</p>
                 <p className="mt-0.5 text-xs text-accent-700/80">
-                  Загрузите файл или выберите пример
-                </p>
+                  {$t("Загрузите файл или выберите пример")}</p>
               </div>
               <ArrowRight className="h-4 w-4 shrink-0 text-accent-600 transition-transform group-hover:translate-x-0.5" />
             </Link>

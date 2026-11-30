@@ -7,12 +7,15 @@
  */
 import type { ApiError, UploadResponse } from "@entities/estimate/model/types";
 
-export async function uploadEstimate(file: File): Promise<UploadResponse> {
+import type { EstimateJobSummary } from "@shared/lib/estimate-jobs";
+export type EstimateUploadResponse = UploadResponse | { ok: true; job: EstimateJobSummary };
+
+export async function uploadEstimate(file: File, requestId = crypto.randomUUID()): Promise<EstimateUploadResponse> {
   const form = new FormData();
   form.append("file", file);
 
-  const res = await fetch("/api/estimate", { method: "POST", body: form });
-  const json = (await res.json()) as UploadResponse | ApiError;
+  const res = await fetch("/api/estimate", { method: "POST", body: form, headers: { Prefer: "respond-async", "Idempotency-Key": requestId } });
+  const json = (await res.json()) as EstimateUploadResponse | ApiError;
 
   if (!res.ok || !("ok" in json) || json.ok !== true) {
     const msg = "error" in json ? json.error : "Не удалось загрузить смету. Попробуйте ещё раз.";

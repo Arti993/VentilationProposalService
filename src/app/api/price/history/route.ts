@@ -1,3 +1,4 @@
+import { withLocalizedResponse } from "@shared/i18n/api";
 import { NextResponse } from "next/server";
 import { waitUntil } from "@vercel/functions";
 import { getActor } from "@/lib/auth/guard";
@@ -12,7 +13,7 @@ async function actorForHistory() {
   if (!actor || actor.isAnonymous || !actor.orgId || isDemoOrg(actor.orgId)) return null;
   return actor;
 }
-export async function GET(req: Request) {
+ async function handleGET(req: Request) {
   const actor = await actorForHistory();
   if (!actor) return NextResponse.json({ ok: false, error: "Войдите в аккаунт своей организации." }, { status: 401 });
   const cursor = new URL(req.url).searchParams.get("cursor");
@@ -20,7 +21,7 @@ export async function GET(req: Request) {
   try { return NextResponse.json({ ok: true, ...await listPriceVersions(actor.orgId, cursor) }, { headers: { "Cache-Control": "private, no-store" } }); }
   catch (e) { console.error("[price-history] list", e instanceof Error ? e.message : e); return NextResponse.json({ ok: false, error: "Не удалось загрузить историю прайса." }, { status: 503 }); }
 }
-export async function POST(req: Request) {
+ async function handlePOST(req: Request) {
   const actor = await actorForHistory();
   if (!actor) return NextResponse.json({ ok: false, error: "Войдите в аккаунт своей организации." }, { status: 401 });
   // Cookie-authenticated mutations are same-origin only, like Better Auth.
@@ -43,3 +44,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: "Не удалось подтвердить восстановление. Обновите историю и проверьте текущую версию." }, { status: 503 });
   }
 }
+
+export const GET = withLocalizedResponse(handleGET);
+export const POST = withLocalizedResponse(handlePOST);

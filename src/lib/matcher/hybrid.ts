@@ -8,6 +8,7 @@
  *
  * Цена никогда не приходит из LLM. Только из прайса по id.
  */
+import type { Locale } from "../../shared/i18n/config.ts";
 import { normalize, type PriceItem } from "../price/normalize.ts";
 import { matchLine, parseEstimateLine, type MatchResult } from "./match.ts";
 import { resolveLine, CONFIDENCE_THRESHOLD, type ResolverOutput } from "../llm/resolver.ts";
@@ -104,7 +105,7 @@ function candidatesFor(line: string, price: PriceItem[], limit = 12): PriceItem[
 export async function processLine(
   line: string,
   price: PriceItem[],
-  opts: { useLlm?: boolean; model?: string; qty?: number; unit?: string; lineNo?: number } = {},
+  opts: { locale?: Locale; useLlm?: boolean; model?: string; qty?: number; unit?: string; lineNo?: number } = {},
 ): Promise<HybridResult> {
   const parsed = parseEstimateLine(line);
   // Явно переданное количество из парсера сметы точнее, чем угаданное из строки
@@ -162,7 +163,7 @@ export async function processLine(
   const candidates = candidatesFor(line, price);
   const llm: ResolverOutput = await resolveLine(
     { line, candidates },
-    { model: opts.model },
+    { model: opts.model, locale: opts.locale },
   );
 
   // ВАЖНО: needsHuman проверяем РАНЬШЕ offTopic.
@@ -224,7 +225,7 @@ export async function processLine(
 export async function processRow(
   row: { name: string; qty: number; unit?: string; lineNo: number },
   price: PriceItem[],
-  opts: { useLlm?: boolean; model?: string } = {},
+  opts: { locale?: Locale; useLlm?: boolean; model?: string } = {},
 ): Promise<HybridResult> {
   const res = await processLine(row.name, price, {
     ...opts,
@@ -244,7 +245,7 @@ export async function processRow(
 export async function processRows(
   rows: Array<{ name: string; qty: number; unit?: string; lineNo: number }>,
   price: PriceItem[],
-  opts: { useLlm?: boolean; model?: string; concurrency?: number } = {},
+  opts: { locale?: Locale; useLlm?: boolean; model?: string; concurrency?: number } = {},
 ): Promise<HybridResult[]> {
   const concurrency = Math.max(1, opts.concurrency ?? 3);
   const results: HybridResult[] = new Array(rows.length);
@@ -266,7 +267,7 @@ export async function processRows(
 export async function processEstimate(
   lines: string[],
   price: PriceItem[],
-  opts: { useLlm?: boolean; model?: string; concurrency?: number } = {},
+  opts: { locale?: Locale; useLlm?: boolean; model?: string; concurrency?: number } = {},
 ): Promise<HybridResult[]> {
   const concurrency = Math.max(1, opts.concurrency ?? 3);
   const results: HybridResult[] = new Array(lines.length);

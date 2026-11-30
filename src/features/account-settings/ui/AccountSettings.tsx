@@ -1,4 +1,6 @@
 "use client";
+import { useT } from "@shared/i18n/useT";
+
 
 /**
  * Настройки аккаунта: имя, аватар, выход.
@@ -27,7 +29,7 @@
  * иначе портрет «с головой у края» превратился бы в полосу.
  */
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@shared/i18n/navigation";
 import { Camera, Loader2, LogOut, Trash2 } from "lucide-react";
 import { Avatar } from "@shared/ui/Avatar";
 import { signOut, updateProfile } from "@features/auth/api/client";
@@ -91,6 +93,8 @@ async function toAvatarDataUrl(file: File): Promise<string> {
 }
 
 export function AccountSettings({ initialName, initialImage, email }: AccountSettingsProps) {
+  const $t = useT();
+
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -186,7 +190,7 @@ export function AccountSettings({ initialName, initialImage, email }: AccountSet
     <div className="space-y-6">
       {/* ── Профиль ─────────────────────────────────────── */}
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-        <h2 className="text-base font-semibold text-slate-900">Профиль</h2>
+        <h2 className="text-base font-semibold text-slate-900">{$t("Профиль")}</h2>
 
 
         <div className="mt-5 flex flex-col gap-5 sm:flex-row sm:items-start">
@@ -205,12 +209,12 @@ export function AccountSettings({ initialName, initialImage, email }: AccountSet
                 htmlFor="avatar-file"
                 className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-accent-700 transition-colors hover:bg-accent-50"
               >
-                {processing ? (
+                {$t(processing ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
                 ) : (
                   <Camera className="h-3.5 w-3.5" aria-hidden />
-                )}
-                {processing ? "Обработка…" : "Изменить"}
+                ))}
+                {$t(processing ? "Обработка…" : "Изменить")}
               </label>
               {image && (
                 <button
@@ -221,7 +225,7 @@ export function AccountSettings({ initialName, initialImage, email }: AccountSet
                   }}
                   className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-red-600"
                 >
-                  <Trash2 className="h-3.5 w-3.5" aria-hidden /> Удалить фото </button>
+                  <Trash2 className="h-3.5 w-3.5" aria-hidden /> {$t(" Удалить фото ")}</button>
               )}
             </div>
           </div>
@@ -229,8 +233,7 @@ export function AccountSettings({ initialName, initialImage, email }: AccountSet
           <div className="min-w-0 flex-1 space-y-4">
             <div>
               <label htmlFor="account-name" className="block text-sm font-medium text-slate-700">
-                Имя
-              </label>
+                {$t("Имя")}</label>
               <input
                 id="account-name"
                 type="text"
@@ -241,12 +244,12 @@ export function AccountSettings({ initialName, initialImage, email }: AccountSet
                 }}
                 autoComplete="name"
                 className="mt-1.5 block w-full max-w-md rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 placeholder:text-slate-400 focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-100"
-                placeholder="Как к вам обращаться"
+                placeholder={$t("Как к вам обращаться")}
               />
             </div>
 
             <div>
-              <span className="block text-sm font-medium text-slate-700">Почта</span>
+              <span className="block text-sm font-medium text-slate-700">{$t("Почта")}</span>
               <p className="mt-1.5 text-sm text-slate-600">{email}</p>
               {/*
                 Почта не редактируется здесь намеренно: смена адреса
@@ -259,7 +262,7 @@ export function AccountSettings({ initialName, initialImage, email }: AccountSet
 
             {error && (
               <p role="alert" className="rounded-lg bg-red-50 px-3 py-2.5 text-sm text-red-700">
-                {error}
+                {$t(error)}
               </p>
             )}
 
@@ -271,12 +274,10 @@ export function AccountSettings({ initialName, initialImage, email }: AccountSet
                 className="btn-primary gap-2 px-4 py-2.5 text-sm disabled:opacity-60"
               >
                 {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
-                Сохранить
-              </button>
+                {$t("Сохранить")}</button>
               {saved && (
                 <span role="status" className="text-sm font-medium text-emerald-700">
-                  Сохранено
-                </span>
+                  {$t("Сохранено")}</span>
               )}
             </div>
           </div>
@@ -285,7 +286,7 @@ export function AccountSettings({ initialName, initialImage, email }: AccountSet
 
       {/* ── Выход ───────────────────────────────────────── */}
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-        <h2 className="text-base font-semibold text-slate-900">Выход из аккаунта</h2>
+        <h2 className="text-base font-semibold text-slate-900">{$t("Выход из аккаунта")}</h2>
 
         <button
           type="button"
@@ -294,8 +295,7 @@ export function AccountSettings({ initialName, initialImage, email }: AccountSet
           className="mt-4 inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 transition-colors hover:border-red-300 hover:bg-red-50 hover:text-red-700 disabled:opacity-60"
         >
           <LogOut className="h-4 w-4" aria-hidden />
-          Выйти из аккаунта
-        </button>
+          {$t("Выйти из аккаунта")}</button>
       </section>
     </div>
   );

@@ -1,4 +1,6 @@
 "use client";
+import { useT } from "@shared/i18n/useT";
+
 
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
@@ -44,6 +46,8 @@ const FAQ = [
 ];
 
 export function Faq() {
+  const $t = useT();
+
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
@@ -51,13 +55,11 @@ export function Faq() {
       <div className="mx-auto max-w-7xl px-5 lg:px-8">
         <div className="grid gap-12 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
           <div>
-            <p className="eyebrow">Вопросы</p>
+            <p className="eyebrow">{$t("Вопросы")}</p>
             <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
-              Частые вопросы
-            </h2>
+              {$t("Частые вопросы")}</h2>
             <p className="mt-4 text-base leading-relaxed text-slate-600">
-              Форматы файлов, источники цен и проверка результатов расчёта.
-            </p>
+              {$t("Форматы файлов, источники цен и проверка результатов расчёта.")}</p>
           </div>
 
           <div className="divide-y divide-slate-200 border-y border-slate-200">
@@ -78,7 +80,7 @@ export function Faq() {
                         open ? "text-accent-700" : "text-slate-900",
                       )}
                     >
-                      {item.q}
+                      {$t(item.q)}
                     </span>
                     <ChevronDown
                       className={cn(
@@ -99,7 +101,7 @@ export function Faq() {
                   >
                     <div className="overflow-hidden">
                       <p className="pb-5 pr-8 text-sm leading-relaxed text-slate-600">
-                        {item.a}
+                        {$t(item.a)}
                       </p>
                     </div>
                   </div>

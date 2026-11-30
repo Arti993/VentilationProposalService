@@ -9,10 +9,11 @@
  *
  * ОСОБЕННОСТЬ NEON: соединение живёт 4-5 запросов. Поэтому:
  *  - запись: две операции (шапка + позиции), каждая своим соединением;
- *  - чтение: две операции (шапка + позиции), можно параллельно.
+ *  - чтение: Neon HTTP, чтобы большие ответы не обрывались на TCP-пулере.
  * Транзакция тут не нужна: если упадёт вторая операция, шапка без позиций
  * не пройдёт проверку количества и сессия не считается валидной.
  */
+import { neon } from "@neondatabase/serverless";
 import { withRetry } from "../connection.ts";
 import { isDemoOrg } from "../../lib/auth/org.ts";
 import type {
@@ -187,18 +188,16 @@ export async function getSession(
   id: string,
   orgId?: string,
 ): Promise<EstimateSession | null> {
-  const head = await withRetry(
-    async (sql) => {
-      const rows = await sql<HeadRow[]>`
-        select id, name, total_sum, total_count, priced_count,
-               not_found_count, needs_human_count, off_topic_count,
-               created_at, expires_at, org_id, retained
-          from estimates where id = ${id} limit 1
-      `;
-      return rows[0];
-    },
-    { label: "чтение шапки сметы" },
-  );
+  const url = process.env.DATABASE_URL;
+  if (!url) throw new Error("DATABASE_URL не задан");
+  const http = neon(url);
+  const options = { fetchOptions: { signal: AbortSignal.timeout(15000) } };
+  const [row] = await http.query(`
+    select id, name, total_sum, total_count, priced_count,
+           not_found_count, needs_human_count, off_topic_count,
+           created_at, expires_at, org_id, retained
+      from estimates where id = $1 limit 1`, [id], options);
+  const head = row ? { ...row, created_at: new Date(row.created_at), expires_at: new Date(row.expires_at) } as HeadRow : null;
 
   if (!head) return null;
 
@@ -212,27 +211,17 @@ export async function getSession(
   }
 
   if (!head.retained && head.expires_at.getTime() < Date.now()) {
-    await withRetry(
-      async (sql) => {
-        await sql`delete from estimates where id = ${id}`;
-      },
-      { label: "удаление истёкшей сессии" },
-    );
+    await http.query("delete from estimates where id=$1 and not retained and expires_at<now()", [id]);
     return null;
   }
 
-  const positions = await withRetry(
-    async (sql) => {
-      return sql<PositionRow[]>`
-        select pos_no, line_no, name, qty, unit, status, unit_price, total,
-               matched_name, reason, source, confidence
-          from estimate_positions
-         where estimate_id = ${id}
-         order by pos_no
-      `;
-    },
-    { label: "чтение позиций" },
-  );
+  // HTTP avoids the TCP pooler's response-size failure on large estimates.
+  const positions = await http.query(`
+    select pos_no, line_no, name, qty, unit, status, unit_price, total,
+           matched_name, reason, source, confidence
+      from estimate_positions where estimate_id=$1 order by pos_no`, [id], {
+    fetchOptions: { signal: AbortSignal.timeout(15000) },
+  }) as PositionRow[];
 
   // Проверка целостности: число сохранённых позиций должно совпадать с шапкой
   if (positions.length !== head.total_count) {

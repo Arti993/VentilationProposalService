@@ -1,7 +1,9 @@
 "use client";
+import { useT } from "@shared/i18n/useT";
+
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@shared/i18n/navigation";
 import { ArrowRight, Menu, X } from "lucide-react";
 import { cn } from "@shared/lib/cn";
 import { Logo } from "@shared/ui/Logo";
@@ -33,6 +35,8 @@ const NAV = [
  * места достаточно, и в заголовке вкладки.
  */
 export function SiteHeader() {
+  const $t = useT();
+
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -83,7 +87,7 @@ export function SiteHeader() {
               className="rounded-lg px-3.5 py-2 text-sm font-medium text-slate-600
                          transition-colors hover:bg-slate-100 hover:text-slate-900"
             >
-              {n.label}
+              {$t(n.label)}
             </a>
           ))}
         </nav>
@@ -98,19 +102,18 @@ export function SiteHeader() {
           <UserMenu />
 
           <Link prefetch={true} href="/app" className="btn-primary hidden sm:inline-flex">
-            Попробовать
-            <ArrowRight className="h-4 w-4" />
+            {$t("Попробовать")}<ArrowRight className="h-4 w-4" />
           </Link>
 
           <button
             type="button"
             className="btn-ghost -mr-2 !px-2.5 xl:hidden"
             onClick={() => setOpen((v) => !v)}
-            aria-label={open ? "Закрыть меню" : "Открыть меню"}
+            aria-label={$t(open ? "Закрыть меню" : "Открыть меню")}
             aria-expanded={open}
             aria-controls="mobile-nav"
           >
-            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {$t(open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />)}
           </button>
         </div>
       </HeaderBar>
@@ -136,7 +139,7 @@ export function SiteHeader() {
                 // раздражает сильнее, чем экономия восьми пикселей
                 className="flex min-h-12 items-center rounded-lg px-3 text-sm font-medium text-slate-700 hover:bg-slate-50"
               >
-                {n.label}
+                {$t(n.label)}
               </a>
             ))}
             <Link
@@ -144,8 +147,7 @@ export function SiteHeader() {
               onClick={() => setOpen(false)}
               className="btn-primary mt-3 min-h-12 w-full"
             >
-              Попробовать
-              <ArrowRight className="h-4 w-4" />
+              {$t("Попробовать")}<ArrowRight className="h-4 w-4" />
             </Link>
           </nav>
         </div>

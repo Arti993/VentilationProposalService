@@ -1,4 +1,7 @@
 "use client";
+import { useT } from "@shared/i18n/useT";
+import { TranslatedText } from "@shared/i18n/TranslatedText";
+
 
 /**
  * Фича: чат с агентом.
@@ -35,30 +38,30 @@ function renderText(text: string) {
           key={i}
           className="my-2 overflow-x-auto rounded-lg bg-slate-50 p-3 text-xs leading-relaxed ring-1 ring-slate-200"
         >
-          {block}
+          {<TranslatedText value={block} />}
         </pre>
       );
     }
 
     return (
       <p key={i} className="whitespace-pre-wrap">
-        {lines.map((line, j) => {
+        {<TranslatedText value={lines.map((line, j) => {
           const parts = line.split(/(\*\*[^*]+\*\*)/g);
           return (
             <span key={j}>
-              {parts.map((p, k) =>
+              {<TranslatedText value={parts.map((p, k) =>
                 p.startsWith("**") && p.endsWith("**") ? (
                   <strong key={k} className="font-semibold">
-                    {p.slice(2, -2)}
+                    {<TranslatedText value={p.slice(2, -2)} />}
                   </strong>
                 ) : (
                   p
                 ),
-              )}
-              {j < lines.length - 1 && "\n"}
+              )} />}
+              {<TranslatedText value={j < lines.length - 1 && "\n"} />}
             </span>
           );
-        })}
+        })} />}
       </p>
     );
   });
@@ -76,6 +79,8 @@ export function ChatPanel({
   initialQuestion,
   onInitialConsumed,
 }: ChatPanelProps) {
+  const $t = useT();
+
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [followups, setFollowups] = useState<string[]>([]);
@@ -166,10 +171,9 @@ export function ChatPanel({
               <Sparkles className="h-5 w-5 text-accent-600" />
             </div>
             <div>
-              <p className="font-medium text-slate-900">Вопросы по смете и прайсу</p>
+              <p className="font-medium text-slate-900">{$t("Вопросы по смете и прайсу")}</p>
               <p className="mt-1.5 text-sm leading-relaxed text-slate-500">
-                Уточните наличие оборудования, стоимость или причины отсутствия цены.
-              </p>
+                {$t("Уточните наличие оборудования, стоимость или причины отсутствия цены.")}</p>
             </div>
           </div>
         )}
@@ -190,11 +194,11 @@ export function ChatPanel({
                   : "bg-accent-50 text-accent-600 ring-1 ring-inset ring-accent-600/10",
               )}
             >
-              {m.role === "user" ? (
+              {$t(m.role === "user" ? (
                 <User className="h-3.5 w-3.5" aria-hidden />
               ) : (
                 <Bot className="h-3.5 w-3.5" aria-hidden />
-              )}
+              ))}
             </div>
 
             <div
@@ -205,7 +209,7 @@ export function ChatPanel({
                   : "rounded-tl-sm border border-slate-200 bg-white text-slate-800 shadow-sm",
               )}
             >
-              {renderText(m.text)}
+              {$t(renderText(m.text))}
               {m.ms !== undefined && (
                 <p
                   className={cn(
@@ -213,8 +217,7 @@ export function ChatPanel({
                     m.role === "user" ? "text-slate-400" : "text-slate-400",
                   )}
                 >
-                  {(m.ms / 1000).toFixed(1)} с
-                </p>
+                  {$t((m.ms / 1000).toFixed(1))} {$t(" с")}</p>
               )}
             </div>
           </div>
@@ -235,35 +238,34 @@ export function ChatPanel({
                * Если шагов ещё нет (первый байт не пришёл) — возвращаемся
                * к спиннеру, чтобы не показывать пустой блок.
                */}
-              {steps.length === 0 ? (
+              {$t(steps.length === 0 ? (
                 <div className="flex items-center gap-2">
                   <Loader2 className="h-3.5 w-3.5 animate-spin text-accent-500" />
-                  <span className="text-sm text-slate-500">Подготовка ответа…</span>
+                  <span className="text-sm text-slate-500">{$t("Подготовка ответа…")}</span>
                 </div>
               ) : (
                 <ul className="space-y-1.5" aria-live="polite">
                   {steps.map((s) => (
                     <li key={s.id} className="flex items-center gap-2 text-sm">
-                      {s.status === "done" ? (
+                      {$t(s.status === "done" ? (
                         <Check className="h-3.5 w-3.5 shrink-0 text-emerald-500" aria-hidden />
                       ) : (
                         <Loader2
                           className="h-3.5 w-3.5 shrink-0 animate-spin text-accent-500"
                           aria-hidden
                         />
-                      )}
+                      ))}
                       <span className={s.status === "done" ? "text-slate-500" : "text-slate-700"}>
-                        {s.label}
+                        {$t(s.label)}
                       </span>
                       {s.ms !== undefined && (
                         <span className="text-2xs text-slate-400">
-                          {(s.ms / 1000).toFixed(1)} с
-                        </span>
+                          {$t((s.ms / 1000).toFixed(1))} {$t(" с")}</span>
                       )}
                     </li>
                   ))}
                 </ul>
-              )}
+              ))}
             </div>
           </div>
         )}
@@ -273,7 +275,7 @@ export function ChatPanel({
             className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700"
             role="alert"
           >
-            {error}
+            {$t(error)}
           </div>
         )}
       </div>
@@ -287,12 +289,12 @@ export function ChatPanel({
               // отправки, и без явного типа браузер считает их
               // отправляющими — сабмит формы вместо вопроса
               type="button"
-              onClick={() => send(s)}
+              onClick={() => send($t(s))}
               className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs
                          text-slate-600 transition-all hover:border-accent-300
                          hover:bg-accent-50/50 hover:text-accent-700"
             >
-              {s}
+              {$t(s)}
             </button>
           ))}
         </div>
@@ -308,15 +310,15 @@ export function ChatPanel({
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder={messages.length === 0 ? "Задайте вопрос по смете или прайсу" : "Продолжите диалог…"}
+          placeholder={$t(messages.length === 0 ? "Задайте вопрос по смете или прайсу" : "Продолжите диалог…")}
           className="field !rounded-xl !py-2.5 !text-sm"
-          aria-label="Вопрос ассистенту"
+          aria-label={$t("Вопрос ассистенту")}
         />
         <button
           type="submit"
           className="btn-primary !px-3 !py-2.5"
           disabled={!input.trim() || busy}
-          aria-label="Отправить"
+          aria-label={$t("Отправить")}
         >
           <Send className="h-4 w-4" />
         </button>

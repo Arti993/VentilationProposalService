@@ -1,16 +1,22 @@
 "use client";
+import { useT } from "@shared/i18n/useT";
+
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@shared/i18n/navigation";
 import { ArrowUpRight, FileText, Loader2, Search } from "lucide-react";
 import type { EstimateHistoryPage, SavedEstimate } from "@shared/lib/estimate-history";
 import { formatMoney } from "@shared/lib/cn";
 import { requestErrorMessage } from "@shared/lib/errors";
 import { DownloadProposal } from "@features/download-proposal";
 
-const date = (s: string) => new Intl.DateTimeFormat("ru-RU", { dateStyle: "medium", timeStyle: "short" }).format(new Date(s));
+import { ProcessingEstimates } from "./ProcessingEstimates";
+
+const date = (s: string, locale = "ru") => new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(s));
 
 export function EstimateHistoryList() {
+  const $t = useT();
+
   const [items, setItems] = useState<SavedEstimate[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
@@ -48,21 +54,23 @@ export function EstimateHistoryList() {
     return () => controller.current?.abort();
   }, [query.q, query.revision, load]);
 
+  const refresh = useCallback(() => setQuery(previous => ({ ...previous, revision: previous.revision + 1 })), []);
   return <div className="mt-8 space-y-5">
+    <ProcessingEstimates onSettled={refresh} />
     <form role="search" className="flex gap-2" onSubmit={event => {
       event.preventDefault();
       setQuery(previous => ({ q: draft.trim(), revision: previous.revision + 1 }));
     }}>
       <div className="relative min-w-0 flex-1">
         <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-400" aria-hidden />
-        <input aria-label="Название сметы" placeholder="Поиск по названию сметы" value={draft} maxLength={100}
+        <input aria-label={$t("Название сметы")} placeholder={$t("Поиск по названию сметы")} value={draft} maxLength={100}
           onChange={event => setDraft(event.target.value)} className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-sm outline-none focus:border-accent-500 focus:ring-2 focus:ring-accent-100" />
       </div>
-      <button className="btn-secondary text-sm" type="submit">Найти</button>
+      <button className="btn-secondary text-sm" type="submit">{$t("Найти")}</button>
     </form>
 
     {error && <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-red-100 bg-red-50 p-4 text-sm text-bad">
-      <p>{error}</p><button type="button" className="font-medium underline" onClick={() => void load(query.q, cursor)}>Повторить</button>
+      <p>{$t(error)}</p><button type="button" className="font-medium underline" onClick={() => void load(query.q, cursor)}>{$t("Повторить")}</button>
     </div>}
 
     <div aria-busy={busy} className="space-y-3">
@@ -71,24 +79,24 @@ export function EstimateHistoryList() {
           <span className="hidden rounded-xl bg-accent-50 p-2.5 text-accent-600 sm:block"><FileText className="h-5 w-5" aria-hidden /></span>
           <div className="min-w-0 flex-1 basis-48">
             <Link prefetch={true} href={`/app/${item.id}`} className="break-words text-base font-semibold text-slate-900 hover:text-accent-600">{item.name}</Link>
-            <p className="mt-1 text-xs text-slate-500"><time dateTime={item.createdAt}>{date(item.createdAt)}</time></p>
+            <p className="mt-1 text-xs text-slate-500"><time dateTime={item.createdAt}>{$t(date(item.createdAt, $t.locale))}</time></p>
           </div>
-          <p className="shrink-0 text-sm font-semibold tabular text-slate-900 sm:text-base">{formatMoney(item.totalSum)}</p>
+          <p className="shrink-0 text-sm font-semibold tabular text-slate-900 sm:text-base">{$t(formatMoney(item.totalSum, $t.locale))}</p>
         </div>
-        <p className="mt-4 text-sm leading-relaxed text-slate-500">Позиций: {item.totalCount} <span aria-hidden>·</span> С ценой: {item.pricedCount} <span aria-hidden>·</span> Требуют внимания: {item.attentionCount}</p>
+        <p className="mt-4 text-sm leading-relaxed text-slate-500">{$t("Позиций: ")}{$t(item.totalCount)} <span aria-hidden>·</span> {$t(" С ценой: ")}{$t(item.pricedCount)} <span aria-hidden>·</span> {$t(" Требуют внимания: ")}{$t(item.attentionCount)}</p>
         <div className="mt-4 flex flex-wrap items-start gap-2 border-t border-slate-100 pt-4">
-          <Link prefetch={true} href={`/app/${item.id}`} className="btn-secondary text-sm">Открыть отчёт<ArrowUpRight className="h-4 w-4" aria-hidden /></Link>
+          <Link prefetch={true} href={`/app/${item.id}`} className="btn-secondary text-sm">{$t("Открыть отчёт")}<ArrowUpRight className="h-4 w-4" aria-hidden /></Link>
           <DownloadProposal sessionId={item.id} pricedCount={item.pricedCount} report />
         </div>
       </article>)}
-      {busy && <div role="status" className="flex items-center justify-center gap-2 py-8 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin" aria-hidden />Загружаем сметы…</div>}
+      {busy && <div role="status" className="flex items-center justify-center gap-2 py-8 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin" aria-hidden />{$t("Загружаем сметы…")}</div>}
       {!busy && !error && items.length === 0 && <div className="rounded-2xl border border-dashed border-slate-300 py-14 text-center">
         <FileText className="mx-auto h-8 w-8 text-slate-300" aria-hidden />
-        <h2 className="mt-3 font-medium text-slate-900">{query.q ? "Сметы не найдены" : "Здесь появятся проверенные сметы"}</h2>
-        <p className="mt-2 px-4 text-sm text-slate-500">{query.q ? "Попробуйте изменить название в поиске." : "Загрузите смету, чтобы проверить её и сохранить результат."}</p>
-        {!query.q && <Link prefetch={true} href="/app" className="btn-primary mt-5 text-sm">Загрузить смету</Link>}
+        <h2 className="mt-3 font-medium text-slate-900">{$t(query.q ? "Сметы не найдены" : "Здесь появятся проверенные сметы")}</h2>
+        <p className="mt-2 px-4 text-sm text-slate-500">{$t(query.q ? "Попробуйте изменить название в поиске." : "Загрузите смету, чтобы проверить её и сохранить результат.")}</p>
+        {!query.q && <Link prefetch={true} href="/app" className="btn-primary mt-5 text-sm">{$t("Загрузить смету")}</Link>}
       </div>}
     </div>
-    {cursor && !busy && <div className="text-center"><button type="button" className="btn-secondary text-sm" onClick={() => void load(query.q, cursor)}>Показать ещё</button></div>}
+    {cursor && !busy && <div className="text-center"><button type="button" className="btn-secondary text-sm" onClick={() => void load(query.q, cursor)}>{$t("Показать ещё")}</button></div>}
   </div>;
 }

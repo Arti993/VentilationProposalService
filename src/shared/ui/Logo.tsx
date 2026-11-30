@@ -1,3 +1,5 @@
+
+import { useT } from "@shared/i18n/useT";
 import { cn } from "@shared/lib/cn";
 
 /**
@@ -22,6 +24,8 @@ interface LogoProps {
 }
 
 export function Logo({ className, onDark = false, withWordmark = true }: LogoProps) {
+  const $t = useT();
+
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
       <span
@@ -53,8 +57,7 @@ export function Logo({ className, onDark = false, withWordmark = true }: LogoPro
               onDark ? "text-white" : "text-slate-900",
             )}
           >
-            Вентиляционное оборудование
-          </span>
+            {$t("Вентиляционное оборудование")}</span>
           <span
             className={cn(
               "mt-1 truncate text-[10px] font-medium uppercase tracking-[0.14em]",
@@ -63,8 +66,7 @@ export function Logo({ className, onDark = false, withWordmark = true }: LogoPro
               onDark ? "text-white/60" : "text-slate-500",
             )}
           >
-            Расчёт стоимости
-          </span>
+            {$t("Расчёт стоимости")}</span>
         </span>
       )}
     </span>

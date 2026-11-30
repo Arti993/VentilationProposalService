@@ -26,6 +26,9 @@ import {
   convertMillimetersToTwip,
 } from "docx";
 import type { EstimatePosition, EstimateSession } from "@entities/estimate/model/types";
+import type { Locale } from "../../shared/i18n/config.ts";
+import { makeTranslator, translateText } from "../../shared/i18n/messages.ts";
+
 
 /** Реквизиты компании. В реальном проекте — из БД или настроек. */
 export const COMPANY = {
@@ -47,6 +50,22 @@ export const TERMS = [
   "Самовывоз со склада: г. Санкт-Петербург, ул. Промышленная, д. 1.",
 ] as const;
 
+export interface BuildProposalOptions {
+  locale?: Locale;
+  session: EstimateSession;
+  /** Номер предложения. По умолчанию — из даты и id сессии. */
+  proposalNo?: string;
+  /** Куда адресовано: «Для: ООО Ромашка». Необязательно. */
+  customer?: string;
+}
+
+export { HeadingLevel };
+function proposalFactory(locale: Locale) {
+  const t = makeTranslator(locale);
+  const LocalCompany = Object.fromEntries(Object.entries(COMPANY).map(([key,value]) => [key,t(value)])) as unknown as typeof COMPANY;
+  const LocalTerms = TERMS.map(value => t(value));
+
+
 const FONT = "Calibri";
 const INK = "1C2028";
 const MUTED = "6B7280";
@@ -56,6 +75,7 @@ const LINE = "D8DCE2";
 /** Деньги в формате «123 170,00 ₽» — с неразрывными пробелами для Word. */
 function money(value: number | undefined): string {
   if (value === undefined || value === null) return "—";
+  if (locale === "en") return new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value) + " RUB";
   const fixed = value.toFixed(2).replace(".", ",");
   const [int, frac] = fixed.split(",");
   const grouped = int!.replace(/\B(?=(\d{3})+(?!\d))/g, "\u00A0");
@@ -63,19 +83,21 @@ function money(value: number | undefined): string {
 }
 
 function num(value: number): string {
+  if (locale === "en") return String(value);
   return Number.isInteger(value)
     ? String(value)
     : String(value).replace(".", ",");
 }
 
 function text(value: string, opts: {
+  raw?: boolean;
   bold?: boolean;
   size?: number;
   color?: string;
   italics?: boolean;
 } = {}): TextRun {
   return new TextRun({
-    text: value,
+    text: opts.raw ? value : t(value),
     bold: opts.bold,
     italics: opts.italics,
     size: opts.size ?? 20, // половинные пункты: 20 = 10pt
@@ -132,9 +154,9 @@ function header(proposalNo: string, dateStr: string): Table {
         children: [
           cell(
             [
-              para([text(COMPANY.name, { bold: true, size: 28 })]),
-              para([text(COMPANY.tagline, { size: 18, color: MUTED })], { spaceBefore: 40 }),
-              para([text(`${COMPANY.phone}  ·  ${COMPANY.email}`, { size: 18, color: MUTED })], {
+              para([text(LocalCompany.name, { bold: true, size: 28 })]),
+              para([text(LocalCompany.tagline, { size: 18, color: MUTED })], { spaceBefore: 40 }),
+              para([text(`${LocalCompany.phone}  ·  ${LocalCompany.email}`, { size: 18, color: MUTED })], {
                 spaceBefore: 40,
               }),
             ],
@@ -198,12 +220,12 @@ function pricedTable(positions: EstimatePosition[]): Table {
         cantSplit: true,
         children: [
           cell([para([text(String(p.posNo), { size: 18, color: MUTED })])], { shade, width: 6 }),
-          cell([para([text(name, { size: 18 })])], { shade, width: 46 }),
+          cell([para([text(name, { size: 18, raw: true })])], { shade, width: 46 }),
           cell([para([text(num(p.qty), { size: 18 })], { align: AlignmentType.RIGHT })], {
             shade,
             width: 10,
           }),
-          cell([para([text(p.unit ?? "шт", { size: 18, color: MUTED })])], { shade, width: 8 }),
+          cell([para([text(t(p.unit ?? "шт"), { size: 18, color: MUTED })])], { shade, width: 8 }),
           cell([para([text(money(p.unitPrice), { size: 18 })], { align: AlignmentType.RIGHT })], {
             shade,
             width: 15,
@@ -283,8 +305,8 @@ function pendingBlock(positions: EstimatePosition[]): Paragraph[] {
         new Paragraph({
           children: [
             text(`${p.posNo}. `, { size: 18, color: MUTED }),
-            text(p.name, { size: 18 }),
-            text(` — ${num(p.qty)} ${p.unit ?? "шт"}`, { size: 18, color: MUTED }),
+            text(p.name, { size: 18, raw: true }),
+            text(` — ${num(p.qty)} ${t(p.unit ?? "шт")}`, { size: 18, color: MUTED }),
             text(",  цена уточняется", { size: 18, italics: true, color: MUTED }),
           ],
           spacing: { after: 40 },
@@ -293,21 +315,13 @@ function pendingBlock(positions: EstimatePosition[]): Paragraph[] {
   ];
 }
 
-export interface BuildProposalOptions {
-  session: EstimateSession;
-  /** Номер предложения. По умолчанию — из даты и id сессии. */
-  proposalNo?: string;
-  /** Куда адресовано: «Для: ООО Ромашка». Необязательно. */
-  customer?: string;
-}
-
 /** Собирает документ КП. Возвращает Buffer с .docx. */
-export async function buildProposalDocx(
+async function buildProposalDocx(
   opts: BuildProposalOptions,
 ): Promise<Buffer> {
   const { session } = opts;
   const now = new Date();
-  const dateStr = now.toLocaleDateString("ru-RU", {
+  const dateStr = now.toLocaleDateString(locale === "en" ? "en-US" : "ru-RU", {
     day: "2-digit",
     month: "long",
     year: "numeric",
@@ -349,7 +363,7 @@ export async function buildProposalDocx(
       new Paragraph({
         children: [
           text("Заказчик: ", { bold: true, size: 20 }),
-          text(opts.customer, { size: 20 }),
+          text(opts.customer, { size: 20, raw: true }),
         ],
         spacing: { after: 160 },
       }),
@@ -377,7 +391,7 @@ export async function buildProposalDocx(
       children: [text("Условия сотрудничества", { bold: true, size: 22 })],
       spacing: { before: 280, after: 120 },
     }),
-    ...TERMS.map(
+    ...LocalTerms.map(
       (t) =>
         new Paragraph({
           children: [text(`•  ${t}`, { size: 18 })],
@@ -397,18 +411,18 @@ export async function buildProposalDocx(
       spacing: { before: 240, after: 40 },
     }),
     new Paragraph({
-      children: [text(`${COMPANY.name}  ·  ${COMPANY.phone}`, { size: 18, color: MUTED })],
+      children: [text(`${LocalCompany.name}  ·  ${LocalCompany.phone}`, { size: 18, color: MUTED })],
       spacing: { after: 40 },
     }),
     new Paragraph({
-      children: [text(`${COMPANY.email}  ·  ${COMPANY.site}`, { size: 18, color: MUTED })],
+      children: [text(`${LocalCompany.email}  ·  ${LocalCompany.site}`, { size: 18, color: MUTED })],
     }),
   );
 
   const doc = new Document({
-    creator: COMPANY.name,
-    title: `Коммерческое предложение № ${proposalNo}`,
-    description: `КП по смете «${session.name}»`,
+    creator: LocalCompany.name,
+    title: t(`Коммерческое предложение № ${proposalNo}`),
+    description: t(`КП по смете «${session.name}»`),
     styles: {
       default: {
         document: {
@@ -438,11 +452,17 @@ export async function buildProposalDocx(
 }
 
 /** Имя файла для скачивания. Без пользовательских данных в пути. */
-export function proposalFileName(proposalNo?: string): string {
+function proposalFileName(proposalNo?: string): string {
   const n =
     proposalNo ??
     new Date().toISOString().slice(0, 10);
   return `КП-${n}.docx`;
 }
-
-export { HeadingLevel };
+return { buildProposalDocx, proposalFileName };
+}
+export async function buildProposalDocx(opts: BuildProposalOptions): Promise<Buffer> {
+  return proposalFactory(opts.locale ?? "ru").buildProposalDocx(opts);
+}
+export function proposalFileName(proposalNo?: string, locale: Locale = "ru"): string {
+  return translateText(proposalFactory(locale).proposalFileName(proposalNo), locale);
+}

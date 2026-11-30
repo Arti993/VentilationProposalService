@@ -1,3 +1,4 @@
+import { withLocalizedResponse } from "@shared/i18n/api";
 /**
  * GET /api/demo-estimate — текст демонстрационной сметы.
  *
@@ -20,7 +21,7 @@ const DEMO_FILES: Record<string, { fileName: string; content: string }> = {
   warehouse: { fileName: "estimate-warehouse.csv", content: warehouseEstimate },
 };
 
-export async function GET(req: Request): Promise<NextResponse> {
+ async function handleGET(req: Request): Promise<NextResponse> {
   const which = new URL(req.url).searchParams.get("file") ?? "office";
   const demo = DEMO_FILES[which];
 
@@ -45,3 +46,5 @@ export async function GET(req: Request): Promise<NextResponse> {
     },
   });
 }
+
+export const GET = withLocalizedResponse(handleGET);

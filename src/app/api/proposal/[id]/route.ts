@@ -1,3 +1,4 @@
+import { withLocalizedResponse } from "@shared/i18n/api";
 /**
  * GET /api/proposal/[id] — скачать КП в DOCX.
  *
@@ -14,6 +15,7 @@
  *
  * Ответ — файл, а не JSON: браузер скачает его напрямую.
  */
+import { requestLocale } from "@shared/i18n/config";
 import { NextResponse } from "next/server";
 import { getSession } from "../../_lib/sessionStore";
 import { getActor, viewerOrganization } from "@/lib/auth/guard";
@@ -22,7 +24,7 @@ import { buildProposalDocx, proposalFileName } from "@/lib/proposal/docx";
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
-export async function GET(
+ async function handleGET(
   _req: Request,
   ctx: { params: Promise<{ id: string }> },
 ): Promise<Response> {
@@ -71,8 +73,8 @@ export async function GET(
       );
     }
 
-    const buffer = await buildProposalDocx({ session });
-    const fileName = proposalFileName();
+    const buffer = await buildProposalDocx({ session, locale: requestLocale(_req) });
+    const fileName = proposalFileName(undefined, requestLocale(_req));
 
     return new Response(new Uint8Array(buffer), {
       headers: {
@@ -95,3 +97,5 @@ export async function GET(
     );
   }
 }
+
+export const GET = withLocalizedResponse(handleGET);

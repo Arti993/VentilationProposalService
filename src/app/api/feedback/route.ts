@@ -1,3 +1,4 @@
+import { withLocalizedResponse } from "@shared/i18n/api";
 /**
  * POST /api/feedback — менеджер разобрал спорную позицию.
  *
@@ -54,7 +55,7 @@ interface FeedbackBody {
 const MAX_RAW_TEXT = 500;
 const MAX_NOTE = 1000;
 
-export async function POST(request: Request) {
+ async function handlePOST(request: Request) {
   const actor = await getActor();
   if (!actor) {
     return NextResponse.json(
@@ -177,7 +178,7 @@ export async function POST(request: Request) {
  * Нужен кабинету: менеджер видит, что ещё не разобрано, и что уже стало
  * синонимом. `?status=new` — только новое.
  */
-export async function GET(request: Request) {
+ async function handleGET(request: Request) {
   const actor = await getActor();
   if (!actor?.orgId) {
     return NextResponse.json({ ok: false, error: "Войдите в аккаунт" }, { status: 401 });
@@ -212,3 +213,6 @@ export async function GET(request: Request) {
     );
   }
 }
+
+export const POST = withLocalizedResponse(handlePOST);
+export const GET = withLocalizedResponse(handleGET);

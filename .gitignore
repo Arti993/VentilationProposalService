@@ -67,5 +67,11 @@ tsconfig.tsbuildinfo
 # Служебные файлы отладки
 *.log
 
+# Workflow SDK local runtime and generated handlers
+.workflow/
+.workflow-data/
+src/app/.well-known/workflow/
+
 # Скриншоты и профиль headless Chrome для проверок вёрстки
 .shots/
+/.swc

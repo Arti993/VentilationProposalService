@@ -498,3 +498,30 @@ export const chatMessages = pgTable(
     index("chat_messages_estimate_idx").on(t.estimateId),
   ],
 );
+
+
+/** Durable background checks; completed reports live separately in estimates. */
+export const estimateJobs = pgTable("estimate_jobs", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  orgId: text("org_id").notNull(),
+  createdBy: text("created_by"),
+  requestId: uuid("request_id").notNull(),
+  name: text("name").notNull(),
+  status: text("status").notNull().default("queued"),
+  total: integer("total").notNull(),
+  processed: integer("processed").notNull().default(0),
+  input: jsonb("input").notNull(),
+  results: jsonb("results").notNull().default({}),
+  pending: jsonb("pending").notNull().default([]),
+  prepared: boolean("prepared").notNull().default(false),
+  completedBatch: integer("completed_batch").notNull().default(0),
+  attempt: integer("attempt").notNull().default(1),
+  runId: text("run_id"),
+  error: text("error"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull().default(sql`now() + interval '7 days'`),
+}, t => [
+  uniqueIndex("estimate_jobs_org_id_request_id_key").on(t.orgId, t.requestId),
+  index("estimate_jobs_org_created_idx").on(t.orgId, t.createdAt.desc()),
+]);

@@ -1,3 +1,4 @@
+import { withLocalizedResponse } from "@shared/i18n/api";
 /**
  * Журнал отправленных КП — замена таблицы в Google Sheets.
  *
@@ -60,7 +61,7 @@ function unauthorized(): Response {
   return NextResponse.json({ ok: false, error: "Нет доступа." }, { status: 401 });
 }
 
-export async function GET(req: Request): Promise<Response> {
+ async function handleGET(req: Request): Promise<Response> {
   if (!authorized(req)) return unauthorized();
 
   const url = new URL(req.url);
@@ -91,7 +92,7 @@ export async function GET(req: Request): Promise<Response> {
   }
 }
 
-export async function PATCH(req: Request): Promise<Response> {
+ async function handlePATCH(req: Request): Promise<Response> {
   if (!authorized(req)) return unauthorized();
 
   let body: { id?: unknown; stage?: unknown; note?: unknown };
@@ -130,3 +131,6 @@ export async function PATCH(req: Request): Promise<Response> {
     return NextResponse.json({ ok: false, error: "Не удалось обновить стадию." }, { status: 500 });
   }
 }
+
+export const GET = withLocalizedResponse(handleGET);
+export const PATCH = withLocalizedResponse(handlePATCH);

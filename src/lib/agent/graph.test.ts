@@ -15,3 +15,20 @@ it("generates context-aware follow-ups in the existing answer call with genuine 
   expect(messages[2].getType()).toBe("ai");
   expect(finalText(result)).toContain("Какая толщина доступна?");
 });
+
+it("answers English questions with English follow-ups in one model call", async () => {
+ mock.invoke.mockClear(); mock.invoke.mockResolvedValue(new AIMessage("No matching items found."));
+ const agent = createAgent({getPrice:async()=>[],useLlm:false},{locale:"en",suggestFollowups:true});
+ await agent.invoke({messages:[new HumanMessage("Which ducts are available?")]});
+ expect(mock.invoke).toHaveBeenCalledTimes(1);
+ const system = mock.invoke.mock.calls[0][0][0].content;
+ expect(system).toContain("Respond in English"); expect(system).toContain("all follow-up questions in English");
+ expect(system).not.toContain("Отвечай по-русски");
+});
+it("returns an English off-topic refusal without calling the model", async () => {
+ mock.invoke.mockClear();
+ const agent = createAgent({getPrice:async()=>[],useLlm:false},{locale:"en"});
+ const result = await agent.invoke({messages:[new HumanMessage("What is the weather forecast?")]});
+ expect(mock.invoke).not.toHaveBeenCalled(); expect(finalText(result)).not.toMatch(/[А-Яа-яЁё]/);
+ expect(finalText(result)).toContain("ventilation");
+});

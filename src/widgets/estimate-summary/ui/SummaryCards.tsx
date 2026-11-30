@@ -1,3 +1,5 @@
+
+import { useT } from "@shared/i18n/useT";
 import { CheckCircle2, AlertTriangle, HelpCircle, Wallet, ArrowUpRight } from "lucide-react";
 import { cn, formatMoney, formatNumber } from "@shared/lib/cn";
 import type { EstimateStats } from "@entities/estimate/model/types";
@@ -14,6 +16,8 @@ interface SummaryCardsProps {
  * менеджер первым делом смотрит на сумму.
  */
 export function SummaryCards({ stats }: SummaryCardsProps) {
+  const $t = useT();
+
   const share = stats.total > 0 ? Math.round((stats.priced / stats.total) * 100) : 0;
 
   return (
@@ -28,13 +32,12 @@ export function SummaryCards({ stats }: SummaryCardsProps) {
           <div className="flex items-center gap-2">
             <Wallet className="h-4 w-4 text-accent-400" aria-hidden />
             <span className="text-2xs font-medium uppercase tracking-[0.12em] text-slate-400">
-              Итог по КП
-            </span>
+              {$t("Итог по КП")}</span>
           </div>
 
           {/* Суммы длинные: на узком экране уменьшаем кегль, а не ломаем вёрстку */}
           <p className="mt-3 truncate text-2xl font-semibold tracking-tight tabular text-white sm:text-3xl">
-            {formatMoney(stats.totalSum)}
+            {$t(formatMoney(stats.totalSum, $t.locale))}
           </p>
 
           <div className="mt-3 flex items-center gap-2">
@@ -46,7 +49,7 @@ export function SummaryCards({ stats }: SummaryCardsProps) {
               />
             </div>
             <span className="text-2xs tabular text-slate-400">
-              {formatNumber(stats.priced)}/{stats.total}
+              {$t(formatNumber(stats.priced, $t.locale))}/{$t(stats.total)}
             </span>
           </div>
         </div>
@@ -96,6 +99,8 @@ function Card({
   hint: string;
   tone: keyof typeof TONES;
 }) {
+  const $t = useT();
+
   const t = TONES[tone];
   return (
     <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
@@ -110,10 +115,10 @@ function Card({
         </span>
       </div>
       <p className={cn("mt-3 text-2xl font-semibold tracking-tight tabular", t.value)}>
-        {value}
+        {$t(value)}
       </p>
-      <p className="truncate text-xs font-medium text-slate-700">{label}</p>
-      <p className="mt-0.5 truncate text-2xs text-slate-400">{hint}</p>
+      <p className="truncate text-xs font-medium text-slate-700">{$t(label)}</p>
+      <p className="mt-0.5 truncate text-2xs text-slate-400">{$t(hint)}</p>
     </div>
   );
 }

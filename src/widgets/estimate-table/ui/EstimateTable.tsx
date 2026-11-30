@@ -1,4 +1,6 @@
 "use client";
+import { useT } from "@shared/i18n/useT";
+
 
 import { useMemo, useState } from "react";
 import { ArrowDownUp, Download, Info, Search } from "lucide-react";
@@ -61,6 +63,8 @@ export function EstimateTable({
   price,
   estimateId,
 }: EstimateTableProps) {
+  const $t = useT();
+
   const [filter, setFilter] = useState<Filter>("all");
   const [sortBySum, setSortBySum] = useState(false);
   const [query, setQuery] = useState("");
@@ -84,12 +88,12 @@ export function EstimateTable({
   }, [positions, filter, sortBySum, query]);
 
   const exportCsv = () => {
-    const header = ["№", "Позиция клиента", "Кол-во", "Ед.", "Статус", "Цена за ед.", "Сумма", "В прайсе"];
+    const header = ["№", "Позиция клиента", "Кол-во", "Ед.", "Статус", "Цена за ед.", "Сумма", "В прайсе"].map(label => $t(label));
     const rows = positions.map((p) => [
       p.posNo,
       p.name,
       p.qty,
-      p.unit ?? "",
+      $t(p.unit ?? ""),
       p.status,
       p.unitPrice ?? "",
       p.total ?? "",
@@ -100,7 +104,7 @@ export function EstimateTable({
     const csv =
       "\uFEFF" +
       [header, ...rows]
-        .map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";"))
+        .map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join($t.locale === "en" ? "," : ";"))
         .join("\r\n");
 
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
@@ -132,14 +136,14 @@ export function EstimateTable({
                     : "text-slate-600 hover:bg-slate-100",
                 )}
               >
-                {f.label}
+                {$t(f.label)}
                 <span
                   className={cn(
                     "ml-1.5 rounded-md px-1.5 py-0.5 text-2xs tabular",
                     active ? "bg-white/15 text-white" : "bg-slate-100 text-slate-500",
                   )}
                 >
-                  {count}
+                  {$t(count)}
                 </span>
               </button>
             );
@@ -155,9 +159,9 @@ export function EstimateTable({
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Найти позицию"
+              placeholder={$t("Найти позицию")}
               className="field !py-1.5 !pl-8 !text-xs"
-              aria-label="Поиск по позициям"
+              aria-label={$t("Поиск по позициям")}
             />
           </div>
 
@@ -171,7 +175,7 @@ export function EstimateTable({
             aria-pressed={sortBySum}
           >
             <ArrowDownUp className="h-3.5 w-3.5" aria-hidden />
-            <span className="hidden sm:inline">По сумме</span>
+            <span className="hidden sm:inline">{$t("По сумме")}</span>
           </button>
 
           <button
@@ -202,7 +206,7 @@ export function EstimateTable({
             >
               <div className="flex items-start justify-between gap-2">
                 <p className="min-w-0 flex-1 text-[13px] font-medium leading-snug text-slate-900">
-                  <span className="mr-1.5 tabular text-slate-400">{p.posNo}.</span>
+                  <span className="mr-1.5 tabular text-slate-400">{$t(p.posNo)}.</span>
                   {p.name}
                 </p>
                 <StatusBadge status={p.status} withDot={false} />
@@ -210,9 +214,9 @@ export function EstimateTable({
 
               <div className="mt-2 flex items-baseline justify-between gap-2">
                 <p className="text-2xs text-slate-500">
-                  {formatNumber(p.qty)}
-                  {p.unit ? ` ${p.unit}` : ""}
-                  {p.unitPrice != null && ` × ${formatMoney(p.unitPrice)}`}
+                  {$t(formatNumber(p.qty, $t.locale))}
+                  {$t(p.unit ? ` ${p.unit}` : "")}
+                  {$t(p.unitPrice != null && ` × ${formatMoney(p.unitPrice, $t.locale)}`)}
                 </p>
                 <p
                   className={cn(
@@ -220,17 +224,17 @@ export function EstimateTable({
                     p.total != null ? "text-slate-900" : "text-slate-400",
                   )}
                 >
-                  {p.total != null ? formatMoney(p.total) : "без цены"}
+                  {$t(p.total != null ? formatMoney(p.total, $t.locale) : "без цены")}
                 </p>
               </div>
 
               {p.matchedName && p.status === "priced" && (
                 <p className="mt-1 truncate text-2xs text-slate-500">
-                  в прайсе: {p.matchedName}
+                  {$t("в прайсе: ")}{p.matchedName}
                 </p>
               )}
               {p.reason && (
-                <p className="mt-1 text-2xs leading-relaxed text-slate-500">{p.reason}</p>
+                <p className="mt-1 text-2xs leading-relaxed text-slate-500">{$t(p.reason)}</p>
               )}
             </button>
 
@@ -253,20 +257,15 @@ export function EstimateTable({
                 №
               </th>
               <th className="px-3 py-2.5 text-2xs font-semibold uppercase tracking-wider text-slate-500">
-                Позиция клиента
-              </th>
+                {$t("Позиция клиента")}</th>
               <th className="w-20 px-3 py-2.5 text-right text-2xs font-semibold uppercase tracking-wider text-slate-500">
-                Кол-во
-              </th>
+                {$t("Кол-во")}</th>
               <th className="w-20 px-3 py-2.5 text-2xs font-semibold uppercase tracking-wider text-slate-500">
-                Статус
-              </th>
+                {$t("Статус")}</th>
               <th className="w-28 px-3 py-2.5 text-right text-2xs font-semibold uppercase tracking-wider text-slate-500">
-                Цена
-              </th>
+                {$t("Цена")}</th>
               <th className="w-32 px-3 py-2.5 text-right text-2xs font-semibold uppercase tracking-wider text-slate-500">
-                Сумма
-              </th>
+                {$t("Сумма")}</th>
             </tr>
           </thead>
           <tbody>
@@ -279,7 +278,7 @@ export function EstimateTable({
                   onSelect && "cursor-pointer hover:bg-accent-50/40",
                 )}
               >
-                <td className="px-3 py-3 tabular text-xs text-slate-400">{p.posNo}</td>
+                <td className="px-3 py-3 tabular text-xs text-slate-400">{$t(p.posNo)}</td>
                 <td className="px-3 py-3">
                   <div className="flex items-center gap-1.5">
                     <span
@@ -291,29 +290,29 @@ export function EstimateTable({
                       {p.name}
                     </span>
                     {p.reason && (
-                      <span title={p.reason} className="text-slate-400">
+                      <span title={$t(p.reason)} className="text-slate-400">
                         <Info className="h-3.5 w-3.5" aria-hidden />
                       </span>
                     )}
                   </div>
                   {p.matchedName && p.status === "priced" && (
                     <p className="mt-0.5 truncate text-2xs text-slate-500">
-                      в прайсе: {p.matchedName}
+                      {$t("в прайсе: ")}{p.matchedName}
                     </p>
                   )}
                 </td>
                 <td className="whitespace-nowrap px-3 py-3 text-right tabular text-slate-700">
-                  {formatNumber(p.qty)}
-                  {p.unit && <span className="ml-1 text-2xs text-slate-500">{p.unit}</span>}
+                  {$t(formatNumber(p.qty, $t.locale))}
+                  {p.unit && <span className="ml-1 text-2xs text-slate-500">{$t(p.unit)}</span>}
                 </td>
                 <td className="px-3 py-3">
                   <StatusBadge status={p.status} withDot={false} />
                 </td>
                 <td className="whitespace-nowrap px-3 py-3 text-right tabular text-slate-600">
-                  {formatMoney(p.unitPrice)}
+                  {$t(formatMoney(p.unitPrice, $t.locale))}
                 </td>
                 <td className="whitespace-nowrap px-3 py-3 text-right font-medium tabular text-slate-900">
-                  {formatMoney(p.total)}
+                  {$t(formatMoney(p.total, $t.locale))}
                 </td>
               </tr>
             ))}
@@ -323,10 +322,9 @@ export function EstimateTable({
 
       {visible.length === 0 && (
         <div className="px-4 py-12 text-center sm:py-14">
-          <p className="text-sm font-medium text-slate-700">Ничего не найдено</p>
+          <p className="text-sm font-medium text-slate-700">{$t("Ничего не найдено")}</p>
           <p className="mt-1 text-xs text-slate-500">
-            {query ? `По запросу «${query}»` : "С таким фильтром"} позиций нет
-          </p>
+            {$t(query ? `По запросу «${query}»` : "С таким фильтром")} {$t(" позиций нет")}</p>
         </div>
       )}
     </div>
