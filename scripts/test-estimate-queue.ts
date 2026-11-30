@@ -11,6 +11,7 @@ const target = process.env.BENCH_DATABASE_URL, original = process.env.ORIGINAL_D
 if (!target || !original || new URL(target).hostname === new URL(original).hostname) throw new Error("Isolated test database required");
 if (process.env.DATABASE_URL !== target || !process.env.POLZA_BASE_URL?.startsWith("http://127.0.0.1:3002/")) throw new Error("Unsafe test environment");
 const sql = neon(target), base = "http://localhost:3000";
+const testLocale = process.env.TEST_LOCALE === "en" ? "en" : "ru";
 const email = "queue_" + randomUUID() + "@example.test";
 const other = "queue_test_" + randomUUID();
 let org: string | null = null, userId: string | null = null, cookie = "";
@@ -25,7 +26,7 @@ try {
  const signed = await signup.json();
  assert(signup.ok && signed.user?.id, "Test signup failed (HTTP " + signup.status + ")");
  userId = signed.user.id;
- cookie = signup.headers.getSetCookie().map(value => value.split(";")[0]).join("; ");
+ cookie = signup.headers.getSetCookie().map(value => value.split(";")[0]).join("; ") + `; kp_locale=${testLocale}`;
  const [member] = await sql`select organization_id from member where user_id=${userId} limit 1`;
  org = member.organization_id;
  assert(org, "Personal organization missing");
@@ -64,7 +65,14 @@ try {
  const {data:history} = await api("/api/estimates");
  assert(history.estimates.some((entry:{id:string})=>entry.id===id),"Ready job missing from estimate history");
  const download=await fetch(base+`/api/estimates/${id}/report`,{headers:{cookie}});
- assert(download.ok && (await download.arrayBuffer()).byteLength>1000,"Saved report download failed");
+ const reportBuffer = Buffer.from(await download.arrayBuffer());
+ assert(download.ok && reportBuffer.byteLength>1000,"Saved report download failed");
+ if (testLocale === "en") {
+  const {default:mammoth} = await import("mammoth");
+  const {value} = await mammoth.extractRawText({buffer:reportBuffer});
+  assert(value.includes("RUB") && !value.includes("Отчёт по проверке сметы"), "HTTP report was not localized");
+  assert(download.headers.get("content-disposition")?.includes("Report_"), "English report filename missing");
+ }
  console.log("Durable HTTP flow, duplicate upload, frozen price, history and DOCX: PASS");
 
  const rows=[{name:"отвод 90 на 315",qty:1,lineNo:1},{name:"отвод 45 на 315",qty:1,lineNo:2},{name:"отвод на 315",qty:1,lineNo:3},{name:"отвод ещё 315",qty:1,lineNo:4}];

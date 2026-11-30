@@ -1,4 +1,6 @@
 "use client";
+import { useT } from "@shared/i18n/useT";
+
 
 /**
  * Фича: загрузка сметы.
@@ -44,6 +46,8 @@ function formatLabel(name: string): string {
 }
 
 export function UploadEstimate({ onLoaded }: UploadEstimateProps) {
+  const $t = useT();
+
   const [dragging, setDragging] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const { busy, error, setError, job, submit: upload, retry, forget } = useEstimateUpload(onLoaded);
@@ -126,13 +130,15 @@ export function UploadEstimate({ onLoaded }: UploadEstimateProps) {
           <input
             ref={inputRef}
             type="file"
+            aria-label={$t("Выберите файл сметы")}
+            aria-hidden="true"
             accept={ACCEPTED.join(",")}
             className="sr-only"
             tabIndex={-1}
             onChange={(e) => pick(e.target.files?.[0] ?? null)}
           />
 
-          {file ? (
+          {$t(file ? (
             <>
               <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 sm:h-14 sm:w-14">
                 <FileText className="h-5 w-5 text-accent-600 sm:h-6 sm:w-6" aria-hidden />
@@ -142,8 +148,7 @@ export function UploadEstimate({ onLoaded }: UploadEstimateProps) {
                   {file.name}
                 </span>
                 <span className="mt-1 block text-xs text-slate-500 sm:text-sm">
-                  {formatLabel(file.name)} · {Math.round(file.size / 1024)} КБ
-                </span>
+                  {$t(formatLabel(file.name))} · {$t(Math.round(file.size / 1024))} {$t(" КБ")}</span>
               </span>
             </>
           ) : (
@@ -158,14 +163,12 @@ export function UploadEstimate({ onLoaded }: UploadEstimateProps) {
               </span>
               <span>
                 <span className="block text-sm font-medium text-slate-900 sm:text-base">
-                  Перетащите файл или нажмите для выбора
-                </span>
+                  {$t("Перетащите файл или нажмите для выбора")}</span>
                 <span className="mt-1 block text-xs text-slate-500 sm:text-sm">
-                  Excel, Word, CSV или текст — до 5 МБ
-                </span>
+                  {$t("Excel, Word, CSV или текст — до 5 МБ")}</span>
               </span>
             </>
-          )}
+          ))}
         </button>
       </div>
 
@@ -175,7 +178,7 @@ export function UploadEstimate({ onLoaded }: UploadEstimateProps) {
           role="alert"
         >
           <X className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-          <span>{error}</span>
+          <span>{$t(error)}</span>
         </div>
       )}
 
@@ -186,17 +189,15 @@ export function UploadEstimate({ onLoaded }: UploadEstimateProps) {
           onClick={submit}
           disabled={!file || busy}
         >
-          {busy ? (
+          {$t(busy ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-              Обработка…
-            </>
+              {$t("Обработка…")}</>
           ) : (
             <>
-              Обработать смету
-              <ArrowRight className="h-4 w-4" aria-hidden />
+              {$t("Обработать смету")}<ArrowRight className="h-4 w-4" aria-hidden />
             </>
-          )}
+          ))}
         </button>
         {file && !busy && (
           <button
@@ -207,14 +208,13 @@ export function UploadEstimate({ onLoaded }: UploadEstimateProps) {
               if (inputRef.current) inputRef.current.value = "";
             }}
           >
-            Сбросить
-          </button>
+            {$t("Сбросить")}</button>
         )}
       </div>
 
       {/* Демо: пользователю не нужно искать файл, чтобы увидеть работу сервиса */}
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-slate-100 pt-3">
-        <span className="py-2 text-xs text-slate-500">Примеры смет:</span>
+        <span className="py-2 text-xs text-slate-500">{$t("Примеры смет:")}</span>
         {/*
           type="button" обязателен. Кнопки загрузки демо — не единственные
           кнопки на этом экране, и без явного типа браузер считает их
@@ -228,8 +228,7 @@ export function UploadEstimate({ onLoaded }: UploadEstimateProps) {
           onClick={() => loadDemo("office")}
           disabled={busy}
         >
-          Офисная смета
-        </button>
+          {$t("Офисная смета")}</button>
         <span className="text-slate-300" aria-hidden>
           ·
         </span>
@@ -239,8 +238,7 @@ export function UploadEstimate({ onLoaded }: UploadEstimateProps) {
           onClick={() => loadDemo("warehouse")}
           disabled={busy}
         >
-          Смета склада
-        </button>
+          {$t("Смета склада")}</button>
       </div>
     </div>
   );

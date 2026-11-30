@@ -1,3 +1,5 @@
+
+import { useT } from "@shared/i18n/useT";
 import { cn } from "@shared/lib/cn";
 
 /**
@@ -48,6 +50,8 @@ export function initialsOf(name: string): string {
 }
 
 export function Avatar({ image, name, size = 32, className }: AvatarProps) {
+  const $t = useT();
+
   return (
     <span
       className={cn(
@@ -56,7 +60,7 @@ export function Avatar({ image, name, size = 32, className }: AvatarProps) {
       )}
       style={{ width: size, height: size }}
     >
-      {image ? (
+      {$t(image ? (
         /*
           `object-cover` — то самое «обрезанное в виде круга»: картинка
           заполняет круг целиком и обрезается по краям, а не сплющивается
@@ -77,9 +81,9 @@ export function Avatar({ image, name, size = 32, className }: AvatarProps) {
           style={{ fontSize: Math.max(11, size * 0.38) }}
           aria-hidden
         >
-          {initialsOf(name)}
+          {$t(initialsOf(name))}
         </span>
-      )}
+      ))}
     </span>
   );
 }

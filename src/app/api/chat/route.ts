@@ -1,3 +1,4 @@
+import { withLocalizedResponse } from "@shared/i18n/api";
 /**
  * POST /api/chat — вопрос агенту.
  *
@@ -14,6 +15,8 @@
  * 3. ЛИМИТЫ — частота в час и дневная квота токенов на адрес. Без них
  *    публичная ссылка означала бы «кто угодно жжёт бюджет polza.ai».
  */
+import { requestLocale } from "@shared/i18n/config";
+import { translateText } from "@shared/i18n/messages";
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { priceConversationId } from "@/lib/agent/conversation";
@@ -115,7 +118,7 @@ function tokensFromState(state: AgentStateType): { input: number; output: number
  * заголовки). Ошибки — `NextResponse.json`, у которых есть `cookies`.
  * Общий тип поэтому `Response`: он родитель для обоих.
  */
-export async function POST(req: Request): Promise<Response> {
+ async function handlePOST(req: Request): Promise<Response> {
   const t0 = Date.now();
 
   try {
@@ -209,7 +212,7 @@ export async function POST(req: Request): Promise<Response> {
     // прайсе и пересказать их.
     const agent = createAgent(
       { getPrice: () => getPrice(viewerOrg), useLlm: true },
-      { store, suggestFollowups: true },
+      { store, suggestFollowups: true, locale: requestLocale(req) },
     );
 
     const messages = [...historyToMessages(history), new HumanMessage(question)];
@@ -250,7 +253,7 @@ export async function POST(req: Request): Promise<Response> {
              * обновляет запись по `id`, поэтому в списке он остаётся
              * одним, но с временем завершения.
              */
-            const label = STEP_LABELS[node];
+            const label = STEP_LABELS[node] ? translateText(STEP_LABELS[node], requestLocale(req)) : undefined;
             if (!label) return;
             send(controller, "step", { id: node, label, status: phase, ms });
           })) {
@@ -260,7 +263,7 @@ export async function POST(req: Request): Promise<Response> {
           if (lastState) {
             const parsed = splitFollowups(finalText(lastState));
             answer = parsed.answer;
-            suggestions = selectFollowups(parsed.suggestions, [...history, { role: "user", text: question }], store.current !== null);
+            suggestions = selectFollowups(parsed.suggestions, [...history, { role: "user", text: question }], store.current !== null, requestLocale(req));
             toolCalls = countToolCalls(lastState);
             tokens = tokensFromMessages(lastState.messages);
           }
@@ -283,7 +286,7 @@ export async function POST(req: Request): Promise<Response> {
         } catch (e) {
           const msg = e instanceof Error ? e.message : String(e);
           console.error("[api/chat] поток", msg);
-          send(controller, "error", { message: "Не удалось получить ответ. Попробуйте ещё раз." });
+          send(controller, "error", { message: translateText("Не удалось получить ответ. Попробуйте ещё раз.", requestLocale(req)) });
         } finally {
           await questionSaved;
           controller.close();
@@ -305,3 +308,5 @@ export async function POST(req: Request): Promise<Response> {
     );
   }
 }
+
+export const POST = withLocalizedResponse(handlePOST);

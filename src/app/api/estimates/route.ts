@@ -1,3 +1,4 @@
+import { withLocalizedResponse } from "@shared/i18n/api";
 import { NextResponse } from "next/server";
 import { getActor } from "@/lib/auth/guard";
 import { isDemoOrg } from "@/lib/auth/org";
@@ -6,7 +7,7 @@ import { estimateHistoryQuery } from "@shared/lib/estimate-history";
 
 export const runtime = "nodejs";
 
-export async function GET(req: Request) {
+ async function handleGET(req: Request) {
   const actor = await getActor();
   if (!actor || actor.isAnonymous || !actor.orgId || isDemoOrg(actor.orgId)) {
     return NextResponse.json({ ok: false, error: "Войдите в аккаунт своей организации." }, { status: 401 });
@@ -26,3 +27,5 @@ export async function GET(req: Request) {
     return NextResponse.json({ ok: false, error: "Не удалось загрузить историю смет." }, { status: 503 });
   }
 }
+
+export const GET = withLocalizedResponse(handleGET);

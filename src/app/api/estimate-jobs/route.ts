@@ -1,7 +1,8 @@
+import { withLocalizedResponse } from "@shared/i18n/api";
 import { getJob, listJobs } from "@/db/repositories/estimateJobs";
 import { publicJob, reconcileJob } from "@/lib/estimate/queue";
 import { jobActor, noStore } from "./_access";
-export async function GET() {
+ async function handleGET() {
   const actor = await jobActor();
   if (!actor) return Response.json({ ok: false, error: "Войдите в аккаунт." }, { status: 401 });
   try {
@@ -15,3 +16,5 @@ export async function GET() {
   }
   catch { return Response.json({ ok: false, error: "Не удалось загрузить текущие обработки." }, { status: 503 }); }
 }
+
+export const GET = withLocalizedResponse(handleGET);

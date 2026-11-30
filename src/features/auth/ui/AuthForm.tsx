@@ -1,4 +1,6 @@
 "use client";
+import { useT } from "@shared/i18n/useT";
+
 
 /**
  * Форма входа и регистрации.
@@ -15,13 +17,15 @@
  * фразой и в консоль, чтобы не пугать пользователя техническим.
  */
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@shared/i18n/navigation";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { signIn, signUp, signInAnonymous } from "../api/client";
 
 type Mode = "signin" | "signup";
 
 export function AuthForm({ initialMode = "signin" }: { initialMode?: Mode }) {
+  const $t = useT();
+
   const router = useRouter();
   const [mode, setMode] = useState<Mode>(initialMode);
   const [name, setName] = useState("");
@@ -165,20 +169,19 @@ export function AuthForm({ initialMode = "signin" }: { initialMode?: Mode }) {
     <div className="w-full max-w-md">
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-card sm:p-8">
         <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
-          {mode === "signin" ? "Вход" : "Регистрация"}
+          {$t(mode === "signin" ? "Вход" : "Регистрация")}
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-slate-600">
-          {mode === "signin"
+          {$t(mode === "signin"
             ? "Войдите, чтобы работать со своими сметами и прайсом."
-            : "Создайте аккаунт для загрузки прайса поставщика и работы со сметами."}
+            : "Создайте аккаунт для загрузки прайса поставщика и работы со сметами.")}
         </p>
 
         <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
           {mode === "signup" && (
             <div>
               <label htmlFor="name" className="block text-sm font-medium text-slate-700">
-                Имя
-              </label>
+                {$t("Имя")}</label>
               <input
                 id="name"
                 type="text"
@@ -186,15 +189,14 @@ export function AuthForm({ initialMode = "signin" }: { initialMode?: Mode }) {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 className="mt-1.5 block w-full rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 placeholder:text-slate-400 focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-100"
-                placeholder="Как к вам обращаться"
+                placeholder={$t("Как к вам обращаться")}
               />
             </div>
           )}
 
           <div>
             <label htmlFor="email" className="block text-sm font-medium text-slate-700">
-              Почта
-            </label>
+              {$t("Почта")}</label>
             <input
               id="email"
               type="email"
@@ -209,8 +211,7 @@ export function AuthForm({ initialMode = "signin" }: { initialMode?: Mode }) {
 
           <div>
             <label htmlFor="password" className="block text-sm font-medium text-slate-700">
-              Пароль
-            </label>
+              {$t("Пароль")}</label>
             {/*
               Кнопка-глазок внутри поля, а не рядом с ним: так она не
               сдвигает соседние элементы и остаётся в зоне внимания.
@@ -224,20 +225,20 @@ export function AuthForm({ initialMode = "signin" }: { initialMode?: Mode }) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="block w-full rounded-lg border border-slate-300 py-2.5 pl-3 pr-11 text-slate-900 placeholder:text-slate-400 focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-100"
-                placeholder="Не короче 8 символов"
+                placeholder={$t("Не короче 8 символов")}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                aria-label={showPassword ? "Скрыть пароль" : "Показать пароль"}
+                aria-label={$t(showPassword ? "Скрыть пароль" : "Показать пароль")}
                 aria-pressed={showPassword}
                 className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-slate-500 transition-colors hover:text-slate-900"
               >
-                {showPassword ? (
+                {$t(showPassword ? (
                   <EyeOff className="h-4 w-4" aria-hidden />
                 ) : (
                   <Eye className="h-4 w-4" aria-hidden />
-                )}
+                ))}
               </button>
             </div>
           </div>
@@ -248,8 +249,7 @@ export function AuthForm({ initialMode = "signin" }: { initialMode?: Mode }) {
                 htmlFor="password-confirm"
                 className="block text-sm font-medium text-slate-700"
               >
-                Повторите пароль
-              </label>
+                {$t("Повторите пароль")}</label>
               <div className="relative mt-1.5">
                 <input
                   id="password-confirm"
@@ -258,7 +258,7 @@ export function AuthForm({ initialMode = "signin" }: { initialMode?: Mode }) {
                   value={passwordConfirm}
                   onChange={(e) => setPasswordConfirm(e.target.value)}
                   className="block w-full rounded-lg border border-slate-300 py-2.5 pl-3 pr-11 text-slate-900 placeholder:text-slate-400 focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-100"
-                  placeholder="Повторите пароль"
+                  placeholder={$t("Повторите пароль")}
                 />
                 {/*
                   Второй глазок не нужен: он переключал бы то же самое
@@ -272,7 +272,7 @@ export function AuthForm({ initialMode = "signin" }: { initialMode?: Mode }) {
 
           {error && (
             <p role="alert" className="rounded-lg bg-red-50 px-3 py-2.5 text-sm text-red-700">
-              {error}
+              {$t(error)}
             </p>
           )}
 
@@ -282,14 +282,14 @@ export function AuthForm({ initialMode = "signin" }: { initialMode?: Mode }) {
             className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-accent-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-accent-700 disabled:opacity-60"
           >
             {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
-            {mode === "signin" ? "Войти" : "Зарегистрироваться"}
+            {$t(mode === "signin" ? "Войти" : "Зарегистрироваться")}
           </button>
         </form>
 
         <p className="mt-4 text-center text-sm text-slate-600">
-          {mode === "signin" ? (
+          {$t(mode === "signin" ? (
             <>
-              Нет аккаунта?{" "}
+              {$t("Нет аккаунта?")}{$t(" ")}
               <button
                 type="button"
                 onClick={() => {
@@ -301,12 +301,11 @@ export function AuthForm({ initialMode = "signin" }: { initialMode?: Mode }) {
                 }}
                 className="font-medium text-accent-700 hover:underline"
               >
-                Зарегистрироваться
-              </button>
+                {$t("Зарегистрироваться")}</button>
             </>
           ) : (
             <>
-              Уже есть аккаунт?{" "}
+              {$t("Уже есть аккаунт?")}{$t(" ")}
               <button
                 type="button"
                 onClick={() => {
@@ -316,25 +315,22 @@ export function AuthForm({ initialMode = "signin" }: { initialMode?: Mode }) {
                 }}
                 className="font-medium text-accent-700 hover:underline"
               >
-                Войти
-              </button>
+                {$t("Войти")}</button>
             </>
-          )}
+          ))}
         </p>
       </div>
 
       <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-5">
         <p className="text-sm leading-relaxed text-slate-600">
-          Демонстрационный расчёт доступен без регистрации.
-        </p>
+          {$t("Демонстрационный расчёт доступен без регистрации.")}</p>
         <button
           type="button"
           onClick={tryAnonymous}
           disabled={busy}
           className="mt-3 inline-flex w-full items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 transition hover:bg-slate-100 disabled:opacity-60"
         >
-          Открыть демо
-        </button>
+          {$t("Открыть демо")}</button>
       </div>
     </div>
   );

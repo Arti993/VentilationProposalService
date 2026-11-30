@@ -5,6 +5,9 @@
  * строки. Это требует правила webpack с asset/source — без него сборка
  * упадёт на «Module parse failed».
  */
+import createNextIntlPlugin from "next-intl/plugin";
+const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
+
 import { withWorkflow } from "workflow/next";
 
 /** @type {import('next').NextConfig} */
@@ -28,4 +31,4 @@ const nextConfig = {
   },
 };
 
-export default withWorkflow(nextConfig);
+export default withWorkflow(withNextIntl(nextConfig));

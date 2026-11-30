@@ -1,3 +1,4 @@
+import type { Locale } from "../../shared/i18n/config.ts";
 import { start, getRun } from "workflow/api";
 import { HookConflictError } from "workflow/errors";
 import { estimateWorkflow } from "./workflow";
@@ -31,9 +32,9 @@ export async function dispatchJob(job: EstimateJob) {
   }
   return (await getJob(job.id, job.orgId, false))!;
 }
-export async function queueEstimate(name: string, rows: JobInput["rows"], owner: SessionOwner, requestId: string) {
+export async function queueEstimate(name: string, rows: JobInput["rows"], owner: SessionOwner, requestId: string, locale: Locale = "ru") {
   const price = await loadPrice(owner.orgId);
-  const job = await createJob(name, { rows, price }, owner, requestId);
+  const job = await createJob(name, { rows, price, locale }, owner, requestId);
   return publicJob(await dispatchJob(job));
 }
 export async function reconcileJob(job: EstimateJob) {

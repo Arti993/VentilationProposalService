@@ -5,7 +5,8 @@ import type { EstimatePosition, EstimateSession } from "../../entities/estimate/
 import type { EstimateJobSummary } from "../../shared/lib/estimate-jobs.ts";
 import { JOB_ERROR } from "../../shared/lib/estimate-jobs.ts";
 
-export interface JobInput { rows: Omit<EstimateRow, "raw">[]; price: PriceItem[] }
+import type { Locale } from "../../shared/i18n/config.ts";
+export interface JobInput { locale?: Locale; rows: Omit<EstimateRow, "raw">[]; price: PriceItem[] }
 export interface EstimateJob extends EstimateJobSummary {
   orgId: string; userId: string | null; runId: string | null; updatedAt: string;
   input: JobInput; results: Record<string, EstimatePosition>; pending: number[];

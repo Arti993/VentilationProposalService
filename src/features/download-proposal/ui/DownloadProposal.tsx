@@ -1,4 +1,6 @@
 "use client";
+import { useT } from "@shared/i18n/useT";
+
 
 import { requestErrorMessage } from "@shared/lib/errors";
 import { useState } from "react";
@@ -29,6 +31,8 @@ export function DownloadProposal({
   compact = false,
   report = false,
 }: DownloadProposalProps) {
+  const $t = useT();
+
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -54,29 +58,29 @@ export function DownloadProposal({
         onClick={handle}
         disabled={disabled}
         className={cn("btn-primary text-sm", compact && "px-2.5 sm:px-5")}
-        aria-label={busy ? "Подготовка документа" : label}
+        aria-label={$t(busy ? "Подготовка документа" : label)}
         title={
-          report ? "Полный отчёт о проверке сметы в DOCX" : pricedCount === 0
+          $t(report ? "Полный отчёт о проверке сметы в DOCX" : pricedCount === 0
             ? "Для скачивания КП нужна хотя бы одна позиция с ценой"
-            : `Скачать документ: ${pricedCount} позиций с ценой`
+            : `Скачать документ: ${pricedCount} позиций с ценой`)
         }
       >
-        {busy ? (
+        {$t(busy ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" />
-            <span className={cn(compact && "hidden sm:inline")}>Подготовка…</span>
+            <span className={cn(compact && "hidden sm:inline")}>{$t("Подготовка…")}</span>
           </>
         ) : (
           <>
             <Download className="h-4 w-4" />
-            <span className={cn(compact && "hidden sm:inline")}>{label}</span>
+            <span className={cn(compact && "hidden sm:inline")}>{$t(label)}</span>
           </>
-        )}
+        ))}
       </button>
 
       {error && (
         <p className="max-w-xs text-xs text-bad" role="alert">
-          {error}
+          {$t(error)}
         </p>
       )}
     </div>

@@ -1,5 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import "./globals.css";
+import "../globals.css";
+import { NextIntlClientProvider } from "next-intl";
+import { setRequestLocale } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { isLocale, locales, type Locale } from "@shared/i18n/config";
+import { makeTranslator } from "@shared/i18n/messages";
 
 /**
  * Корневой layout.
@@ -13,7 +18,7 @@ import "./globals.css";
  * их в metadata вручную не нужно и даже вредно — получится два
  * конкурирующих набора, и браузер выберет не тот.
  */
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   // metadataBase нужен для абсолютных URL в openGraph: без него
   // соцсети не смогут показать превью, потому что относительные пути
   // они не разрешают
@@ -55,10 +60,21 @@ export const viewport: Viewport = {
   maximumScale: 5,
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <html lang="ru">
-      <body className="min-h-screen bg-white antialiased">{children}</body>
-    </html>
-  );
+export function generateStaticParams() { return locales.map(locale => ({ locale })); }
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale: value } = await params; const locale: Locale = isLocale(value) ? value : "ru";
+  const t = makeTranslator(locale);
+  return { ...baseMetadata, title: { default: t("Вентиляционное оборудование. Расчёт стоимости"), template: t("%s — Вентиляционное оборудование") },
+    description: t(String(baseMetadata.description)), applicationName: t("Вентиляционное оборудование"),
+    openGraph: { title: t("Вентиляционное оборудование. Расчёт стоимости"), description: t("Смета клиента превращается в коммерческое предложение. Цены — только из прайса."), type: "website", locale: locale === "en" ? "en_US" : "ru_RU" },
+    alternates: { languages: { ru: "/ru", en: "/en" } },
+  };
+}
+export default async function RootLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  setRequestLocale(locale);
+  return <html lang={locale}><body className="min-h-screen bg-white antialiased">
+    <NextIntlClientProvider locale={locale} messages={{}} timeZone="UTC">{children}</NextIntlClientProvider>
+  </body></html>;
 }

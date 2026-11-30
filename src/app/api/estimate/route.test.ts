@@ -15,7 +15,7 @@ function request(async=true,id=key){const form=new FormData();form.append("file"
 beforeEach(()=>{vi.clearAllMocks();m.org="org-a";m.rows=[{name:"Воздуховод 315",qty:1,lineNo:1}];m.queue.mockResolvedValue({id:"job-id",status:"queued"});m.match.mockResolvedValue([]);});
 it("queues authenticated async uploads before matching and ignores browser tenant fields",async()=>{
  const response=await POST(request());expect(response.status).toBe(202);
- expect(m.queue).toHaveBeenCalledWith("test.txt",m.rows,{orgId:"org-a",userId:"u"},key);
+ expect(m.queue).toHaveBeenCalledWith("test.txt",m.rows,{orgId:"org-a",userId:"u"},key,"ru");
  expect(m.match).not.toHaveBeenCalled();expect(m.save).not.toHaveBeenCalled();
  expect(response.headers.get("cache-control")).toContain("no-store");
 });

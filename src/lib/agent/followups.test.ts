@@ -28,3 +28,10 @@ describe("chat follow-ups", () => {
     expect(() => priceConversationId("anonymous", "user-a", "org-a")).toThrow();
   });
 });
+
+it("localizes fallback suggestions and filters questions asked before a language switch", () => {
+ const suggestions = selectFollowups([], [{role:"user",text:"Какие типы изделий есть в прайсе?"}], false,"en");
+ expect(suggestions.join(" ")).not.toMatch(/[А-Яа-яЁё]/);
+ expect(suggestions.join(" ")).not.toContain("Which product types");
+ expect(selectFollowups([],[],true,"en").join(" ")).not.toMatch(/[А-Яа-яЁё]/);
+});

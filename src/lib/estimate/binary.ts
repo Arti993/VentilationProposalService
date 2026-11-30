@@ -48,6 +48,12 @@ type ColumnRole = "name" | "qty" | "unit" | "num" | "price" | "sum" | "ignore";
  * началу строки в нижнем регистре.
  */
 const HEADER_RULES: Array<{ role: ColumnRole; re: RegExp }> = [
+  { re: /^(?:item no\.?|line no\.?|no\.?)$/i, role: "num" },
+  { re: /^(?:unit price|price|unit cost)$/i, role: "price" },
+  { re: /^(?:total|amount|line total)$/i, role: "sum" },
+  { re: /^(?:item(?: description| name)?|description|product(?: name)?|name)$/i, role: "name" },
+  { re: /^(?:qty|quantity|count)$/i, role: "qty" },
+  { re: /^(?:unit|uom|unit of measure)$/i, role: "unit" },
   { role: "num", re: /^(№|п\/п|n|no|номер|порядков)/i },
   { role: "price", re: /(цена|стоимость).*(ед|шт|м)/i },
   { role: "price", re: /^(цена|стоимость)/i },

@@ -1,3 +1,9 @@
+import { asLocale, localizedPath } from "@shared/i18n/config";
+import { makeTranslator } from "@shared/i18n/messages";
+import { localizedMetadata } from "@shared/i18n/metadata";
+import { setRequestLocale } from "next-intl/server";
+
+import { getTranslator } from "@shared/i18n/server";
 import { redirect } from "next/navigation";
 import { getActor } from "@/lib/auth/guard";
 import { isDemoOrg } from "@/lib/auth/org";
@@ -14,14 +20,21 @@ import { AccountPage } from "@views/account";
  */
 export const dynamic = "force-dynamic";
 
-export const metadata = {
+const pageMetadata = {
   title: "Аккаунт",
   description: "Имя, аватар и загруженный прайс организации.",
 };
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  return localizedMetadata(pageMetadata, asLocale((await params).locale));
+}
 
-export default async function AccountRoute() {
+export default async function AccountRoute(props: { params: Promise<{ locale: string }> }) {
+  const locale = asLocale((await props.params).locale);
+  setRequestLocale(locale);
+  const $t = makeTranslator(locale);
+
   const actor = await getActor();
-  if (!actor || actor.isAnonymous) redirect("/login");
+  if (!actor || actor.isAnonymous) redirect(localizedPath("/login", locale));
 
   const orgId = actor.orgId;
   const [total, meta] = await Promise.all([

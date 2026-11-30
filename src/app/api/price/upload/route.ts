@@ -1,3 +1,4 @@
+import { withLocalizedResponse } from "@shared/i18n/api";
 /**
  * Загрузка своего прайса.
  *
@@ -43,7 +44,7 @@ export const runtime = "nodejs";
  */
 const MAX_FILE_BYTES = 4 * 1024 * 1024;
 
-export async function POST(request: Request) {
+ async function handlePOST(request: Request) {
   const actor = await getActor();
   if (!actor) {
     return NextResponse.json(
@@ -232,7 +233,7 @@ export async function POST(request: Request) {
  * 215 позиций — это ~40 КБ JSON. Кабинету они не нужны, а платить за
  * передачу при каждом открытии не стоит. Флаг делает выбор явным.
  */
-export async function GET(request: Request) {
+ async function handleGET(request: Request) {
   const actor = await getActor();
   if (!actor) {
     const d = denied(actor);
@@ -298,3 +299,6 @@ export async function GET(request: Request) {
     uploadedAt: meta?.uploadedAt?.toISOString() ?? null,
   });
 }
+
+export const POST = withLocalizedResponse(handlePOST);
+export const GET = withLocalizedResponse(handleGET);

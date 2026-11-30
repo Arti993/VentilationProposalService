@@ -1,3 +1,4 @@
+import { withLocalizedResponse } from "@shared/i18n/api";
 /**
  * PATCH /api/feedback/[id] — смена статуса разбора.
  *
@@ -26,7 +27,7 @@ import { setFeedbackStatus } from "@/db/repositories/matchFeedback.ts";
 
 export const runtime = "nodejs";
 
-export async function PATCH(
+ async function handlePATCH(
   request: Request,
   context: { params: Promise<{ id: string }> },
 ) {
@@ -86,3 +87,5 @@ export async function PATCH(
     );
   }
 }
+
+export const PATCH = withLocalizedResponse(handlePATCH);

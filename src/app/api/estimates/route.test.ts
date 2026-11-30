@@ -41,5 +41,5 @@ it("returns 404 for foreign/missing reports and exports saved data even without 
  expect(response.status).toBe(200);
  expect(response.headers.get("cache-control")).toContain("no-store");
  expect(response.headers.get("content-disposition")).toContain(encodeURIComponent("Отчёт_Проверка.docx"));
- expect(mock.report).toHaveBeenCalledWith({ name: "Проверка.xlsx", stats: { priced: 0 } });
+ expect(mock.report).toHaveBeenCalledWith({ name: "Проверка.xlsx", stats: { priced: 0 } }, "ru");
 });

@@ -18,6 +18,8 @@
  * протестировать отдельно, видно, на каком шаге агент сломался, и легко
  * добавить ветку (например, «нужна проверка человеком»).
  */
+import { translateText } from "../../shared/i18n/messages.ts";
+import type { Locale } from "../../shared/i18n/config.ts";
 import { StateGraph, Annotation, START, END } from "@langchain/langgraph";
 import { ToolNode } from "@langchain/langgraph/prebuilt";
 import { SystemMessage, HumanMessage, AIMessage, ToolMessage } from "@langchain/core/messages";
@@ -120,6 +122,7 @@ function sessionContext(store: SessionStore): string {
 
 /** Вопросы, которые заведомо вне темы — быстрый фильтр без LLM. */
 const OFF_TOPIC_PATTERNS: RegExp[] = [
+  /\b(?:weather|forecast|politics|president|elections?|recipe)\b|write\s+(?:me\s+)?(?:a\s+)?(?:poem|song|story)/i,
   /погод|температур[ае]\s+на\s+улице|прогноз/i,
   /политик|президент|выбор[ыа]\b/i,
   /напиши\s+(мне\s+)?(код|стих|песню|рассказ)/i,
@@ -182,9 +185,10 @@ function routeAfterGuard(state: AgentStateType): "agent" | "refuse" {
  */
 export function createAgent(
   ctx: ToolContext,
-  opts: { model?: string; store?: SessionStore; suggestFollowups?: boolean } = {},
+  opts: { model?: string; store?: SessionStore; suggestFollowups?: boolean; locale?: Locale } = {},
 ) {
   const store = opts.store ?? new SessionStore();
+  const localizedRefuse = async (state: AgentStateType) => ({ messages: [new AIMessage(translateText(state.refusal || "Задайте вопрос о смете или прайсе вентиляционного оборудования.", opts.locale ?? "ru"))] });
 
   // Инструменты выбираются ПОД ВОПРОС, а не даются все сразу.
   //
@@ -210,7 +214,7 @@ export function createAgent(
     // Про смету спрашивают словами «смета», «позиция», «итог», «КП»
     const asksAboutEstimate =
       hasEstimate &&
-      /смет|позици|итог|кт\b|кп\b|коммерческ|без\s+цены|не\s+нашл/i.test(lower);
+      /estimate|quotation|item|position|total|unpriced|missing|смет|позици|итог|кт\b|кп\b|коммерческ|без\s+цены|не\s+нашл/i.test(lower);
 
     if (asksAboutEstimate) {
       // Сметные инструменты + поиск по прайсу: агент может уточнить цену
@@ -219,7 +223,7 @@ export function createAgent(
 
     // Обычный вопрос про товар: инструменты прайса + RAG.
     // calculate_total нужен, когда спрашивают про количество и сумму.
-    const asksToCalculate = /посчита|расчит|стоимость|сколько\s+будет|итого|сумм/i.test(lower);
+    const asksToCalculate = /calculat|cost|how much|total|sum|посчита|расчит|стоимость|сколько\s+будет|итого|сумм/i.test(lower);
     const priceTools = makeTools(ctx).filter(
       (t) => asksToCalculate || t.name !== "calculate_total",
     );
@@ -232,7 +236,7 @@ export function createAgent(
     // Контекст сметы добавляется В КАЖДЫЙ вызов: если пользователь загрузил
     // файл посреди диалога, агент должен увидеть это сразу.
     const messages = [
-      new SystemMessage(SYSTEM_PROMPT + sessionContext(store) + (opts.suggestFollowups ? FOLLOWUP_PROMPT : "")),
+      new SystemMessage(SYSTEM_PROMPT.replace("Отвечай по-русски", opts.locale === "en" ? "Respond in English" : "Отвечай по-русски") + sessionContext(store) + (opts.suggestFollowups ? FOLLOWUP_PROMPT : "") + (opts.locale === "en" ? "\nLANGUAGE: Write the final answer and all follow-up questions in English, even when the stored history is in Russian. Preserve source item names and prices. Use RUB as the currency label; do not convert currencies." : "")),
       ...state.messages,
     ];
 
@@ -245,7 +249,7 @@ export function createAgent(
 
     // Короткое «а почему?» продолжает предыдущую тему. Явный новый
     // вопрос по прайсу выбирает свои инструменты, даже после сметы.
-    const explicitTopic = /смет|позици|прайс|воздуховод|отвод|тройник|ниппел|переход|заглушк|диффузор|реш[её]тк/i.test(question);
+    const explicitTopic = /estimate|item|price|duct|elbow|tee|nipple|reducer|cap|diffuser|grille|смет|позици|прайс|воздуховод|отвод|тройник|ниппел|переход|заглушк|диффузор|реш[её]тк/i.test(question);
     const recentQuestions = explicitTopic ? "" : state.messages
       .filter((m) => m._getType() === "human").slice(-3)
       .map((m) => typeof m.content === "string" ? m.content : "").join("\n");
@@ -283,7 +287,7 @@ export function createAgent(
 
   const graph = new StateGraph(AgentState)
     .addNode("guard", guardNode)
-    .addNode("refuse", refuseNode)
+    .addNode("refuse", localizedRefuse)
     .addNode("agent", agentNode)
     .addNode("tools", toolNode)
     .addEdge(START, "guard")

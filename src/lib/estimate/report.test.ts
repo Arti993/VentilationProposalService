@@ -20,3 +20,25 @@ it("exports an estimate with no confirmed prices", async () => {
  const { value } = await mammoth.extractRawText({ buffer: await buildEstimateReport({ ...session, positions: [session.positions[1]!], stats: { ...session.stats, total: 1, priced: 0, totalSum: 0 } }) });
  expect(value).toContain("Неизвестная деталь"); expect(value).toMatch(/0[,.]00/);
 });
+
+it("exports English report and quotation with original customer data and ruble prices", async () => {
+ const { buildProposalDocx, proposalFileName } = await import("../proposal/docx");
+ const report = (await mammoth.extractRawText({ buffer: await buildEstimateReport(session, "en") })).value;
+ expect(report).toContain("Estimate"); expect(report).toContain("RUB");
+ expect(report).toContain("123.45"); expect(report).toContain("246.90");
+ expect(report).not.toMatch(/99.?999/); expect(report).not.toContain("Итог"); expect(report).not.toContain("Позиций");
+ expect(report).toContain("Смета.xlsx"); expect(report).toContain("Воздуховод");
+ const proposal = (await mammoth.extractRawText({ buffer: await buildProposalDocx({session,locale:"en",customer:"ООО Заказчик"}) })).value;
+ expect(proposal).toContain("RUB"); expect(proposal).toContain("246.90");
+ expect(proposal).toContain("ООО Заказчик"); expect(proposal).toContain("Воздуховод");
+ expect(proposal).not.toContain("Коммерческое предложение"); expect(proposal).not.toContain("Требует уточнения");
+ expect(proposalFileName("123", "en")).toBe("Quotation-123.docx");
+});
+
+it("contains no Russian product-owned text in English documents", async () => {
+ const {buildProposalDocx}=await import("../proposal/docx");
+ const english={...session,name:"customer.xlsx",positions:session.positions.map((p,i)=>({...p,name:"Customer item "+i}))};
+ for(const buffer of [await buildEstimateReport(english,"en"),await buildProposalDocx({session:english,locale:"en",customer:"Customer Ltd"})]) {
+  const {value}=await mammoth.extractRawText({buffer}); expect(value).not.toMatch(/[А-Яа-яЁё]/);
+ }
+});

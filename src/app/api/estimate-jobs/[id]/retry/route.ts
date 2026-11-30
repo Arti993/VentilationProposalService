@@ -1,7 +1,8 @@
+import { withLocalizedResponse } from "@shared/i18n/api";
 import { retryJob } from "@/db/repositories/estimateJobs";
 import { dispatchJob, publicJob } from "@/lib/estimate/queue";
 import { jobActor, noStore, validJobId } from "../../_access";
-export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
+ async function handlePOST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const actor = await jobActor();
   if (!actor) return Response.json({ ok: false, error: "Войдите в аккаунт." }, { status: 401 });
   if (req.headers.get("origin") !== new URL(req.url).origin) return Response.json({ ok: false, error: "Недопустимый источник запроса." }, { status: 403 });
@@ -15,3 +16,5 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     return Response.json({ ok: true, job: publicJob(await dispatchJob(job)) }, { status: 202, headers: noStore });
   } catch { return Response.json({ ok: false, error: "Не удалось повторить обработку." }, { status: 503 }); }
 }
+
+export const POST = withLocalizedResponse(handlePOST);

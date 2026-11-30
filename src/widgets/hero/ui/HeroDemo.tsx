@@ -1,4 +1,6 @@
 "use client";
+import { useT } from "@shared/i18n/useT";
+
 
 /**
  * Живая демонстрация на первом экране.
@@ -53,6 +55,8 @@ const STATUS_STYLE: Record<DemoRow["status"], string> = {
 const STEP_MS = 160;
 
 export function HeroDemo() {
+  const $t = useT();
+
   const [shown, setShown] = useState(0);
   const done = shown >= ROWS.length;
 
@@ -97,8 +101,7 @@ export function HeroDemo() {
           <div className="flex min-w-0 items-center gap-2">
             <FileCheck2 className="h-4 w-4 shrink-0 text-accent-600" />
             <span className="truncate text-xs font-medium text-slate-700">
-              смета-от-клиента.txt
-            </span>
+              {$t("смета-от-клиента.txt")}</span>
           </div>
           <span
             className={cn(
@@ -108,7 +111,7 @@ export function HeroDemo() {
                 : "bg-accent-50 text-accent-700",
             )}
           >
-            {done ? "Готово" : "Обработка…"}
+            {$t(done ? "Готово" : "Обработка…")}
           </span>
         </div>
 
@@ -116,18 +119,18 @@ export function HeroDemo() {
         <div className="divide-y divide-slate-100">
           {ROWS.slice(0, shown).map((r, i) => (
             <div
-              key={r.name}
+              key={$t(r.name)}
               className="flex items-center gap-2.5 px-3 py-2.5 animate-slide-up sm:gap-3 sm:px-4 sm:py-3"
               style={{ animationDuration: "280ms" }}
             >
               <span className="hidden w-4 shrink-0 text-2xs tabular text-slate-300 sm:block">
-                {i + 1}
+                {$t(i + 1)}
               </span>
 
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[13px] font-medium text-slate-800">{r.name}</p>
+                <p className="truncate text-[13px] font-medium text-slate-800">{$t(r.name)}</p>
                 <p className="truncate text-2xs text-slate-500">
-                  {r.matched ? `в прайсе: ${r.matched}` : r.qty}
+                  {$t(r.matched ? `${$t("в прайсе:")} ${$t(r.matched)}` : r.qty)}
                 </p>
               </div>
 
@@ -137,7 +140,7 @@ export function HeroDemo() {
                   STATUS_STYLE[r.status],
                 )}
               >
-                {STATUS_LABEL[r.status]}
+                {$t(STATUS_LABEL[r.status])}
               </span>
 
               <span
@@ -146,7 +149,7 @@ export function HeroDemo() {
                   r.price !== null ? "font-medium text-slate-900" : "text-slate-300",
                 )}
               >
-                {r.price !== null ? formatMoney(r.price) : "—"}
+                {$t(r.price !== null ? formatMoney(r.price, $t.locale) : "—")}
               </span>
             </div>
           ))}
@@ -171,14 +174,13 @@ export function HeroDemo() {
           )}
         >
           <div className="min-w-0">
-            <p className="text-2xs text-slate-500">Итог по КП</p>
+            <p className="text-2xs text-slate-500">{$t("Итог по КП")}</p>
             <p className="truncate text-base font-semibold tracking-tight tabular text-slate-900 sm:text-lg">
-              {formatMoney(total)}
+              {$t(formatMoney(total, $t.locale))}
             </p>
           </div>
           <p className="max-w-[9rem] shrink-0 text-right text-2xs leading-relaxed text-slate-500 sm:max-w-[10rem]">
-            Две позиции требуют уточнения стоимости
-          </p>
+            {$t("Две позиции требуют уточнения стоимости")}</p>
         </div>
       </div>
     </div>
