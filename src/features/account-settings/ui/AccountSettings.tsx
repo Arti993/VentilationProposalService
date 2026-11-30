@@ -30,7 +30,7 @@ import { useT } from "@shared/i18n/useT";
  */
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "@shared/i18n/navigation";
-import { Camera, Loader2, LogOut, Trash2 } from "lucide-react";
+import { Camera, Loader2, LogOut } from "lucide-react";
 import { Avatar } from "@shared/ui/Avatar";
 import { signOut, updateProfile } from "@features/auth/api/client";
 
@@ -162,6 +162,7 @@ export function AccountSettings({ initialName, initialImage, email }: AccountSet
         setError(result.error);
         return;
       }
+      setName(trimmed);
       setSaved(true);
       /**
        * `refresh()` — чтобы шапка перечитала имя и аватар с сервера.
@@ -186,117 +187,47 @@ export function AccountSettings({ initialName, initialImage, email }: AccountSet
     }
   }
 
-  return (
-    <div className="space-y-6">
-      {/* ── Профиль ─────────────────────────────────────── */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-        <h2 className="text-base font-semibold text-slate-900">{$t("Профиль")}</h2>
-
-
-        <div className="mt-5 flex flex-col gap-5 sm:flex-row sm:items-start">
-          <div className="flex flex-col items-center gap-2">
-            <Avatar image={image} name={name || email} size={72} />
-            <div className="flex items-center gap-1">
-              <input
-                ref={fileRef}
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                onChange={pickAvatar}
-                className="sr-only"
-                id="avatar-file"
-              />
-              <label
-                htmlFor="avatar-file"
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-accent-700 transition-colors hover:bg-accent-50"
-              >
-                {$t(processing ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
-                ) : (
-                  <Camera className="h-3.5 w-3.5" aria-hidden />
-                ))}
-                {$t(processing ? "Обработка…" : "Изменить")}
-              </label>
-              {image && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setImage(null);
-                    setSaved(false);
-                  }}
-                  className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-red-600"
-                >
-                  <Trash2 className="h-3.5 w-3.5" aria-hidden /> {$t(" Удалить фото ")}</button>
-              )}
+  const changed = name.trim() !== initialName || image !== initialImage;
+  return <section aria-labelledby="profile-heading" className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+    <form onSubmit={(event) => { event.preventDefault(); void save(); }}>
+      <div className="border-b border-slate-100 px-5 py-5 sm:px-7">
+        <h2 id="profile-heading" className="text-base font-semibold text-slate-900">{$t("Личные данные")}</h2>
+      </div>
+      <div className="space-y-6 p-5 sm:p-7">
+        <div className="flex items-center gap-5">
+          <Avatar image={image} name={name || email} size={72} />
+          <div className="min-w-0">
+            <p className="mb-2.5 text-sm font-medium text-slate-900">{$t("Фото профиля")}</p>
+            <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={pickAvatar} disabled={busy || processing} className="sr-only" tabIndex={-1} aria-hidden="true" />
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <button type="button" onClick={() => fileRef.current?.click()} disabled={busy || processing} className="inline-flex items-center gap-1.5 text-xs font-medium text-accent-700 hover:text-accent-800 disabled:opacity-50">
+                {processing ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <Camera className="h-3.5 w-3.5" aria-hidden />}
+                {$t(processing ? "Обработка…" : "Загрузить фото")}
+              </button>
+              {image && <button type="button" disabled={busy || processing} onClick={() => { setImage(null); setSaved(false); }} className="text-xs font-medium text-slate-500 hover:text-rose-700 disabled:opacity-50">{$t("Удалить фото")}</button>}
             </div>
-          </div>
-
-          <div className="min-w-0 flex-1 space-y-4">
-            <div>
-              <label htmlFor="account-name" className="block text-sm font-medium text-slate-700">
-                {$t("Имя")}</label>
-              <input
-                id="account-name"
-                type="text"
-                value={name}
-                onChange={(e) => {
-                  setName(e.target.value);
-                  setSaved(false);
-                }}
-                autoComplete="name"
-                className="mt-1.5 block w-full max-w-md rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 placeholder:text-slate-400 focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-100"
-                placeholder={$t("Как к вам обращаться")}
-              />
-            </div>
-
-            <div>
-              <span className="block text-sm font-medium text-slate-700">{$t("Почта")}</span>
-              <p className="mt-1.5 text-sm text-slate-600">{email}</p>
-              {/*
-                Почта не редактируется здесь намеренно: смена адреса
-                требует подтверждения по письму, а почтового провайдера у
-                проекта пока нет. Поле «введите новый адрес», которое
-                молча ничего не делает, хуже, чем его отсутствие.
-              */}
-
-            </div>
-
-            {error && (
-              <p role="alert" className="rounded-lg bg-red-50 px-3 py-2.5 text-sm text-red-700">
-                {$t(error)}
-              </p>
-            )}
-
-            <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={save}
-                disabled={busy || processing}
-                className="btn-primary gap-2 px-4 py-2.5 text-sm disabled:opacity-60"
-              >
-                {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
-                {$t("Сохранить")}</button>
-              {saved && (
-                <span role="status" className="text-sm font-medium text-emerald-700">
-                  {$t("Сохранено")}</span>
-              )}
-            </div>
+            <p className="mt-2 text-xs text-slate-400">PNG, JPG, WebP</p>
           </div>
         </div>
-      </section>
-
-      {/* ── Выход ───────────────────────────────────────── */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-        <h2 className="text-base font-semibold text-slate-900">{$t("Выход из аккаунта")}</h2>
-
-        <button
-          type="button"
-          onClick={leave}
-          disabled={busy}
-          className="mt-4 inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 transition-colors hover:border-red-300 hover:bg-red-50 hover:text-red-700 disabled:opacity-60"
-        >
-          <LogOut className="h-4 w-4" aria-hidden />
-          {$t("Выйти из аккаунта")}</button>
-      </section>
-    </div>
-  );
+        <div className="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label htmlFor="account-name" className="mb-2 block text-xs font-medium text-slate-600">{$t("Имя")}</label>
+            <input id="account-name" type="text" value={name} onChange={(event) => { setName(event.target.value); setSaved(false); }} autoComplete="name" disabled={busy} className="field w-full !py-2.5 !text-sm" placeholder={$t("Как к вам обращаться")} />
+          </div>
+          <div>
+            <label htmlFor="account-email" className="mb-2 block text-xs font-medium text-slate-600">{$t("Почта")}</label>
+            <input id="account-email" type="email" value={email} readOnly autoComplete="email" className="field w-full !bg-slate-50 !py-2.5 !text-sm !text-slate-500" />
+          </div>
+        </div>
+        {error && <p role="alert" className="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700">{$t(error)}</p>}
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 bg-slate-50/50 px-5 py-4 sm:px-7">
+        <button type="button" onClick={() => void leave()} disabled={busy || processing} className="inline-flex items-center gap-2 text-xs font-medium text-slate-500 transition-colors hover:text-rose-700 disabled:opacity-50"><LogOut className="h-3.5 w-3.5" aria-hidden />{$t("Выйти из аккаунта")}</button>
+        <div className="ml-auto flex items-center gap-3">
+          {saved && <span role="status" className="text-xs font-medium text-emerald-700">{$t("Сохранено")}</span>}
+          <button type="submit" disabled={busy || processing || !changed} className="btn-primary !px-4 !py-2.5 !text-sm disabled:opacity-50">{busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> }{$t("Сохранить изменения")}</button>
+        </div>
+      </div>
+    </form>
+  </section>;
 }

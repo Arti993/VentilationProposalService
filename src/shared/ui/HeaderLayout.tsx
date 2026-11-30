@@ -1,7 +1,6 @@
 
 import { useT } from "@shared/i18n/useT";
 import { Children } from "react";
-import { LanguageSwitcher } from "@shared/i18n/LanguageSwitcher";
 import type { ReactNode } from "react";
 import Link from "@shared/i18n/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -16,7 +15,6 @@ export function HeaderBar({ children }: { children: ReactNode }) {
     <div className="mx-auto flex h-16 max-w-[1500px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
       {items[0]}
       <div className="ml-auto flex min-w-0 items-center gap-2 sm:gap-3">
-        <LanguageSwitcher />
         {items.slice(1)}
       </div>
     </div>
