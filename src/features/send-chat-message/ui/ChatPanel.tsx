@@ -99,7 +99,7 @@ export function ChatPanel({
 
   const send = useCallback(
     async (question: string) => {
-      const q = $t(question.trim());
+      const q = question.trim();
       if (!q || sendingRef.current) return;
       sendingRef.current = true;
       conversationRef.current ??= crypto.randomUUID();
@@ -289,7 +289,7 @@ export function ChatPanel({
               // отправки, и без явного типа браузер считает их
               // отправляющими — сабмит формы вместо вопроса
               type="button"
-              onClick={() => send(s)}
+              onClick={() => send($t(s))}
               className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs
                          text-slate-600 transition-all hover:border-accent-300
                          hover:bg-accent-50/50 hover:text-accent-700"

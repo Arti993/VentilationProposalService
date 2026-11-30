@@ -109,7 +109,9 @@ export function ProposalPage({ user }: ProposalPageProps) {
 
   const selectPosition = (p: EstimatePosition) => {
     setPendingQuestion(
-      `Почему позиция ${p.posNo} («${p.name}») получила статус «${STATUS_STYLES[p.status].label}»?`,
+      $t.locale === "en"
+        ? `Why did item ${p.posNo} (“${p.name}”) receive the status “${$t(STATUS_STYLES[p.status].label)}”?`
+        : `Почему позиция ${p.posNo} («${p.name}») получила статус «${STATUS_STYLES[p.status].label}»?`,
     );
     // На телефоне чат ниже таблицы: без прокрутки человек нажимает
     // строку и не видит, что что-то произошло
