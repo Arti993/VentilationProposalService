@@ -51,6 +51,7 @@
     "lucide-react": "^1.71.0",
     "mammoth": "^1.13.0",
     "next": "^15.5.29",
+    "next-intl": "4.16.2",
     "pg": "^8.23.1",
     "postcss": "^8.5.32",
     "postgres": "^4.1.0",

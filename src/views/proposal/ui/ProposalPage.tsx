@@ -1,4 +1,6 @@
 "use client";
+import { useT } from "@shared/i18n/useT";
+
 
 /**
  * Рабочий экран сервиса.
@@ -11,7 +13,7 @@
  * возвращается сюда каждый день.
  */
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@shared/i18n/navigation";
 import { CheckCircle2, FileSpreadsheet, FileText, FileType2, Plus } from "lucide-react";
 import { UploadEstimate } from "@features/upload-estimate";
 import { UploadPrice, fetchPriceInfo, fetchPriceItems } from "@features/upload-price";
@@ -33,6 +35,8 @@ export interface ProposalPageProps {
 }
 
 export function ProposalPage({ user }: ProposalPageProps) {
+  const $t = useT();
+
   const [session, setSession] = useState<Session | null>(null);
 
   /**
@@ -139,7 +143,7 @@ export function ProposalPage({ user }: ProposalPageProps) {
       </header>
 
       <main className="mx-auto max-w-[1500px] px-4 py-6 sm:py-8 lg:px-8">
-        {!session ? (
+        {$t(!session ? (
           /* ── Состояние загрузки ─────────────────────────── */
           <div className="mx-auto max-w-2xl py-4 sm:py-8 lg:py-14">
             <div className="text-center">
@@ -147,11 +151,9 @@ export function ProposalPage({ user }: ProposalPageProps) {
                 <FileSpreadsheet className="h-6 w-6 text-accent-600" aria-hidden />
               </div>
               <h1 className="mt-6 text-[1.375rem] font-semibold tracking-tight text-slate-900 sm:text-3xl">
-                Загрузите смету клиента
-              </h1>
+                {$t("Загрузите смету клиента")}</h1>
               <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-slate-600 sm:text-base">
-                Загрузите файл для сопоставления позиций с прайсом и расчёта стоимости.
-              </p>
+                {$t("Загрузите файл для сопоставления позиций с прайсом и расчёта стоимости.")}</p>
             </div>
 
             <div className="card mt-8 animate-slide-up p-4 sm:mt-10 sm:p-8">
@@ -190,13 +192,11 @@ export function ProposalPage({ user }: ProposalPageProps) {
               <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-5">
                 <p className="flex items-center gap-2 text-sm font-medium text-slate-900">
                   <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden />
-                  Прайс загружен: {justUploaded.inserted} позиций
-                </p>
+                  {$t("Прайс загружен: ")}{$t(justUploaded.inserted)} {$t(" позиций")}</p>
                 <p className="mt-1 text-sm leading-relaxed text-slate-700">
-                  Файл «{justUploaded.fileName}» используется для новых расчётов. Заменить прайс можно в{" "}
+                  {$t("Файл «")}{justUploaded.fileName}{$t("» используется для новых расчётов. Заменить прайс можно в")}{$t(" ")}
                   <Link prefetch={true} href="/account" className="font-medium text-accent-700 hover:underline">
-                    настройках аккаунта
-                  </Link>
+                    {$t("настройках аккаунта")}</Link>
                   .
                 </p>
               </div>
@@ -224,9 +224,9 @@ export function ProposalPage({ user }: ProposalPageProps) {
                 <div key={x.h} className="rounded-xl border border-slate-200 bg-white p-4">
                   <div className="flex items-center gap-2">
                     <x.icon className="h-3.5 w-3.5 text-slate-500" aria-hidden />
-                    <p className="text-xs font-semibold text-slate-900">{x.h}</p>
+                    <p className="text-xs font-semibold text-slate-900">{$t(x.h)}</p>
                   </div>
-                  <p className="mt-1.5 text-2xs leading-relaxed text-slate-500">{x.t}</p>
+                  <p className="mt-1.5 text-2xs leading-relaxed text-slate-500">{$t(x.t)}</p>
                 </div>
               ))}
             </div>
@@ -237,20 +237,18 @@ export function ProposalPage({ user }: ProposalPageProps) {
             <div className="mb-5 flex flex-wrap items-end justify-between gap-3 sm:mb-6">
               <div className="min-w-0">
                 <p className="text-2xs font-medium uppercase tracking-[0.14em] text-slate-500">
-                  Смета
-                </p>
+                  {$t("Смета")}</p>
                 <h1 className="mt-1 truncate text-lg font-semibold tracking-tight text-slate-900 sm:text-xl">
                   {session.name}
                 </h1>
                 <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
-                  Загружена{" "}
-                  {new Date(session.loadedAt).toLocaleTimeString("ru-RU", {
+                  {$t("Загружена")}{$t(" ")}
+                  {$t(new Date(session.loadedAt).toLocaleTimeString($t.locale, {
                     hour: "2-digit",
                     minute: "2-digit",
-                  })}
-                  {" · "}
-                  {session.stats.total} позиций
-                </p>
+                  }))}
+                  {$t(" · ")}
+                  {$t(session.stats.total)} {$t(" позиций")}</p>
               </div>
             </div>
 
@@ -258,7 +256,7 @@ export function ProposalPage({ user }: ProposalPageProps) {
               {/* Левая колонка. minmax(0,1fr) обязателен: без него
                   таблица распирает колонку и появляется горизонтальный скролл. */}
               <section className="min-w-0 space-y-4">
-                <section aria-label="Итоги и действия с КП" className="space-y-3">
+                <section aria-label={$t("Итоги и действия с КП")} className="space-y-3">
                   <SummaryCards stats={session.stats} />
                   <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
                     <DownloadProposal
@@ -273,11 +271,10 @@ export function ProposalPage({ user }: ProposalPageProps) {
                         setSession(null);
                         setPendingQuestion(null);
                       }}
-                      aria-label="Загрузить новую смету"
+                      aria-label={$t("Загрузить новую смету")}
                     >
                       <Plus className="h-4 w-4" aria-hidden />
-                      Новая смета
-                    </button>
+                      {$t("Новая смета")}</button>
                   </div>
                 </section>
                 <EstimateTable
@@ -298,10 +295,9 @@ export function ProposalPage({ user }: ProposalPageProps) {
                       он дублировал то, что и так видно над чатом —
                       название сметы и число позиций. */}
                   <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-3">
-                    <span className="text-sm font-semibold text-slate-900">Ассистент</span>
+                    <span className="text-sm font-semibold text-slate-900">{$t("Ассистент")}</span>
                     <span className="ml-auto text-2xs text-slate-500">
-                      по загруженной смете
-                    </span>
+                      {$t("по загруженной смете")}</span>
                   </div>
                   <div className="flex-1 overflow-hidden px-4 pb-4">
                     <ChatPanel
@@ -316,7 +312,7 @@ export function ProposalPage({ user }: ProposalPageProps) {
               </aside>
             </div>
           </>
-        )}
+        ))}
       </main>
     </div>
   );

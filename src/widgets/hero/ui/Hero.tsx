@@ -1,4 +1,6 @@
-import Link from "next/link";
+
+import { useT } from "@shared/i18n/useT";
+import Link from "@shared/i18n/navigation";
 import { ArrowRight } from "lucide-react";
 import { HeroDemo } from "./HeroDemo";
 
@@ -25,6 +27,8 @@ import { HeroDemo } from "./HeroDemo";
  *    подтвердить, работают против доверия, а не за него.
  */
 export function Hero() {
+  const $t = useT();
+
   return (
     <section className="relative overflow-hidden pt-28 pb-16 sm:pt-32 lg:pt-40 lg:pb-28">
       {/* Подложка */}
@@ -37,22 +41,19 @@ export function Hero() {
         {/* ── Левая часть: текст ─────────────────────────── */}
         <div className="max-w-xl animate-slide-up">
           <h1 className="text-[2rem] font-semibold leading-[1.1] tracking-tight text-slate-900 sm:text-5xl lg:text-display">
-            Коммерческое предложение{" "}
-            <span className="text-accent-600">по смете клиента</span>
+            {$t("Коммерческое предложение")}{$t(" ")}
+            <span className="text-accent-600">{$t("по смете клиента")}</span>
           </h1>
 
           <p className="mt-5 max-w-lg text-base leading-relaxed text-slate-600 sm:mt-6 sm:text-lg">
-            Сопоставьте позиции с прайсом поставщика, проверьте стоимость и скачайте коммерческое предложение в Word.
-          </p>
+            {$t("Сопоставьте позиции с прайсом поставщика, проверьте стоимость и скачайте коммерческое предложение в Word.")}</p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
             <Link prefetch={true} href="/app" className="btn-primary btn-lg w-full sm:w-auto">
-              Загрузить смету
-              <ArrowRight className="h-4 w-4" />
+              {$t("Загрузить смету")}<ArrowRight className="h-4 w-4" />
             </Link>
             <a href="#how" className="btn-secondary btn-lg w-full sm:w-auto">
-              Как это работает
-            </a>
+              {$t("Как это работает")}</a>
           </div>
         </div>
 

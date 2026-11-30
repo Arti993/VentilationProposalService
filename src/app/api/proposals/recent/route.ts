@@ -1,3 +1,4 @@
+import { withLocalizedResponse } from "@shared/i18n/api";
 /**
  * Эндпоинт для внешних автоматизаций (n8n): отдаёт КП за период.
  *
@@ -68,7 +69,7 @@ interface ProposalRow {
   download_url: string;
 }
 
-export async function GET(req: Request): Promise<Response> {
+ async function handleGET(req: Request): Promise<Response> {
   if (!process.env.AUTOMATION_API_KEY) {
     return NextResponse.json(
       { ok: false, error: "Отправка в автоматизацию не настроена на сервере." },
@@ -181,3 +182,5 @@ export async function GET(req: Request): Promise<Response> {
     );
   }
 }
+
+export const GET = withLocalizedResponse(handleGET);

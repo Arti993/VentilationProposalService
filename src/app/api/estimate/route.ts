@@ -1,3 +1,4 @@
+import { withLocalizedResponse } from "@shared/i18n/api";
 /**
  * POST /api/estimate — загрузка сметы клиента.
  *
@@ -19,6 +20,7 @@
  * xlsx — это ZIP, в нём всегда есть нулевые байты. Проверка одна на
  * все форматы отклонила бы любой Excel.
  */
+import { requestLocale, type Locale } from "@shared/i18n/config";
 import { NextResponse } from "next/server";
 import { parseEstimateText } from "@/lib/estimate/parse.ts";
 import {
@@ -62,7 +64,7 @@ function isOle(bytes: Uint8Array): boolean {
   );
 }
 
-export async function POST(req: Request): Promise<NextResponse> {
+ async function handlePOST(req: Request): Promise<NextResponse> {
   /**
    * Точка отсчёта для метрики времени разбора.
    *
@@ -202,7 +204,7 @@ export async function POST(req: Request): Promise<NextResponse> {
 
         // Excel уже разобран в структуру — текстовый парсер не нужен.
         // Превращаем строки в общий формат EstimateRow.
-        return await processAndRespond(file.name, rows, limit.headers, owner, startedAt, req.headers.get("prefer") === "respond-async" ? req.headers.get("idempotency-key") : null);
+        return await processAndRespond(file.name, rows, limit.headers, owner, startedAt, req.headers.get("prefer") === "respond-async" ? req.headers.get("idempotency-key") : null, requestLocale(req));
       }
 
       case "word": {
@@ -236,7 +238,7 @@ export async function POST(req: Request): Promise<NextResponse> {
       );
     }
 
-    return await processAndRespond(file.name, rows, limit.headers, owner, startedAt, req.headers.get("prefer") === "respond-async" ? req.headers.get("idempotency-key") : null);
+    return await processAndRespond(file.name, rows, limit.headers, owner, startedAt, req.headers.get("prefer") === "respond-async" ? req.headers.get("idempotency-key") : null, requestLocale(req));
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     console.error("[api/estimate]", msg);
@@ -282,6 +284,7 @@ async function processAndRespond(
    */
   startedAt: number,
   requestId: string | null,
+  locale: Locale,
 ): Promise<NextResponse> {
   if (rows.length > MAX_ESTIMATE_ROWS) {
     return NextResponse.json({ ok: false, error: `В смете больше ${MAX_ESTIMATE_ROWS} позиций. Разделите её на несколько файлов.` }, { status: 422 });
@@ -291,7 +294,7 @@ async function processAndRespond(
       return NextResponse.json({ ok: false, error: "Некорректный идентификатор загрузки." }, { status: 400 });
     }
     try {
-      const job = await queueEstimate(fileName, rows, owner, requestId);
+      const job = await queueEstimate(fileName, rows, owner, requestId, locale);
       return NextResponse.json({ ok: true, job }, { status: 202, headers: { ...headers, "Cache-Control": "private, no-store" } });
     } catch (e) {
       if ((e as { code?: string }).code === "P0001") {
@@ -323,7 +326,7 @@ async function processAndRespond(
    */
   const rowsForMatch = await prepareEstimateRows(rows, price, owner.orgId);
 
-  const results = await processRows(rowsForMatch, price, { concurrency: 3 });
+  const results = await processRows(rowsForMatch, price, { concurrency: 3, locale });
 
   const session = createSession(fileName, results);
   const id = createSessionId();
@@ -350,3 +353,5 @@ async function processAndRespond(
   const response: EstimateSession & { id: string } = { ...session, id };
   return NextResponse.json({ ok: true, session: response }, { headers });
 }
+
+export const POST = withLocalizedResponse(handlePOST);

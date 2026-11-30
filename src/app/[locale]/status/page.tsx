@@ -1,3 +1,10 @@
+import { asLocale, localizedPath } from "@shared/i18n/config";
+import { makeTranslator } from "@shared/i18n/messages";
+import { localizedMetadata } from "@shared/i18n/metadata";
+import { setRequestLocale } from "next-intl/server";
+
+import { useT } from "@shared/i18n/useT";
+import { getTranslator } from "@shared/i18n/server";
 /**
  * `/status` — публичные продуктовые метрики.
  *
@@ -54,8 +61,8 @@ function formatPercent(share: number): string {
   return `${Math.round(share * 100)}%`;
 }
 
-function formatNumberRu(value: number): string {
-  return new Intl.NumberFormat("ru-RU").format(value);
+function formatNumberRu(value: number, locale = "ru"): string {
+  return new Intl.NumberFormat(locale === "en" ? "en-US" : "ru-RU").format(value);
 }
 
 /** Одна крупная цифра с подписью. */
@@ -70,6 +77,8 @@ function StatCard({
   hint?: string;
   accent?: boolean;
 }) {
+  const $t = useT();
+
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
       <p
@@ -79,16 +88,18 @@ function StatCard({
             : "text-3xl font-semibold tracking-tight text-slate-900 tabular"
         }
       >
-        {value}
+        {$t(value)}
       </p>
-      <p className="mt-1.5 text-sm font-medium text-slate-700">{label}</p>
-      {hint && <p className="mt-1 text-2xs leading-relaxed text-slate-500">{hint}</p>}
+      <p className="mt-1.5 text-sm font-medium text-slate-700">{$t(label)}</p>
+      {hint && <p className="mt-1 text-2xs leading-relaxed text-slate-500">{$t(hint)}</p>}
     </div>
   );
 }
 
 /** Полоса распределения статусов. */
 function DistributionBar({ m }: { m: ProductMetrics }) {
+  const $t = useT();
+
   const total = m.positionsTotal || 1;
 
   const segments = [
@@ -106,7 +117,7 @@ function DistributionBar({ m }: { m: ProductMetrics }) {
             key={s.key}
             className={s.color}
             style={{ width: `${(s.value / total) * 100}%` }}
-            title={`${s.label}: ${formatNumberRu(s.value)}`}
+            title={$t(`${s.label}: ${formatNumberRu(s.value, $t.locale)}`)}
           />
         ))}
       </div>
@@ -114,9 +125,9 @@ function DistributionBar({ m }: { m: ProductMetrics }) {
         {segments.map((s) => (
           <li key={s.key} className="flex items-center gap-1.5 text-2xs text-slate-600">
             <span className={`h-2 w-2 rounded-full ${s.color}`} aria-hidden />
-            {s.label}
+            {$t(s.label)}
             <span className="tabular font-medium text-slate-900">
-              {formatNumberRu(s.value)}
+              {$t(formatNumberRu(s.value, $t.locale))}
             </span>
           </li>
         ))}
@@ -126,15 +137,19 @@ function DistributionBar({ m }: { m: ProductMetrics }) {
 }
 
 function MetricsSkeleton() {
+  const $t = useT();
+
   return (
-    <div className="mt-8 grid gap-4 sm:grid-cols-3" role="status" aria-label="Загрузка статистики">
+    <div className="mt-8 grid gap-4 sm:grid-cols-3" role="status" aria-label={$t("Загрузка статистики")}>
       {[0, 1, 2].map((i) => <div key={i} className="h-32 animate-pulse rounded-2xl bg-slate-200/60" aria-hidden />)}
-      <span className="sr-only">Загружаем статистику…</span>
+      <span className="sr-only">{$t("Загружаем статистику…")}</span>
     </div>
   );
 }
 
 async function StatusMetrics() {
+  const $t = await getTranslator();
+
   let metrics: ProductMetrics | null = null;
   let error: string | null = null;
 
@@ -152,8 +167,7 @@ async function StatusMetrics() {
             className="mt-8 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
             role="alert"
           >
-            Статистика временно недоступна. Обновите страницу позже.
-          </div>
+            {$t("Статистика временно недоступна. Обновите страницу позже.")}</div>
         )}
 
         {metrics && (
@@ -181,11 +195,9 @@ async function StatusMetrics() {
             {/* ── Распределение ─────────────────────────────── */}
             <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
               <h2 className="text-sm font-semibold text-slate-900">
-                Результаты сопоставления
-              </h2>
+                {$t("Результаты сопоставления")}</h2>
               <p className="mt-1 text-2xs leading-relaxed text-slate-500">
-                Цены рассчитаны для позиций с однозначным соответствием в прайсе. Остальные строки требуют проверки или уточнения стоимости.
-              </p>
+                {$t("Цены рассчитаны для позиций с однозначным соответствием в прайсе. Остальные строки требуют проверки или уточнения стоимости.")}</p>
               <div className="mt-4">
                 <DistributionBar m={metrics} />
               </div>
@@ -194,22 +206,22 @@ async function StatusMetrics() {
             {/* ── Вторая строка ─────────────────────────────── */}
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
               <StatCard
-                value={formatNumberRu(metrics.estimatesTotal)}
+                value={formatNumberRu(metrics.estimatesTotal, $t.locale)}
                 label="смет обработано"
-                hint={`${formatNumberRu(metrics.estimatesWeek)} за последние 7 дней`}
+                hint={`${formatNumberRu(metrics.estimatesWeek, $t.locale)} за последние 7 дней`}
               />
               <StatCard
-                value={formatNumberRu(metrics.positionsTotal)}
+                value={formatNumberRu(metrics.positionsTotal, $t.locale)}
                 label="позиций разобрано"
                 hint="Каждая строка сверена с прайсом"
               />
               <StatCard
-                value={formatNumberRu(metrics.orgsWithPrice)}
+                value={formatNumberRu(metrics.orgsWithPrice, $t.locale)}
                 label="организаций со своим прайсом"
-                hint={`${formatNumberRu(metrics.priceItemsTotal)} позиций в прайсах`}
+                hint={`${formatNumberRu(metrics.priceItemsTotal, $t.locale)} позиций в прайсах`}
               />
               <StatCard
-                value={formatNumberRu(metrics.feedbackApplied)}
+                value={formatNumberRu(metrics.feedbackApplied, $t.locale)}
                 label="уточнений учтено в расчётах"
                 hint="Сохранённые соответствия позиций прайса"
               />
@@ -218,54 +230,51 @@ async function StatusMetrics() {
             {/* ── Честность ────────────────────────────────── */}
             <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
               <h2 className="text-sm font-semibold text-slate-900">
-                О показателях
-              </h2>
+                {$t("О показателях")}</h2>
               <dl className="mt-3 space-y-3 text-sm leading-relaxed text-slate-600">
                 <div>
                   <dt className="font-medium text-slate-800">
-                    Точное сопоставление
-                  </dt>
+                    {$t("Точное сопоставление")}</dt>
                   <dd className="mt-0.5">
-                    Для {formatPercent(metrics.deterministicShare)}{" "} позиций найдено соответствие по точным параметрам. Для остальных выполняется дополнительный поиск подходящих вариантов.
-                  </dd>
+                    {$t("Для ")}{$t(formatPercent(metrics.deterministicShare))}{$t(" ")} {$t(" позиций найдено соответствие по точным параметрам. Для остальных выполняется дополнительный поиск подходящих вариантов.")}</dd>
                 </div>
                 <div>
                   <dt className="font-medium text-slate-800">
-                    Проверка спорных позиций
-                  </dt>
+                    {$t("Проверка спорных позиций")}</dt>
                   <dd className="mt-0.5">
-                    Если данных недостаточно для однозначного соответствия, строка передаётся на проверку менеджеру. Цена не подставляется до уточнения.
-                  </dd>
+                    {$t("Если данных недостаточно для однозначного соответствия, строка передаётся на проверку менеджеру. Цена не подставляется до уточнения.")}</dd>
                 </div>
                 <div>
                   <dt className="font-medium text-slate-800">
-                    Уточнения менеджеров
-                  </dt>
+                    {$t("Уточнения менеджеров")}</dt>
                   <dd className="mt-0.5">
-                    Подтверждённые соответствия сохраняются для организации и используются при обработке следующих смет.
-                  </dd>
+                    {$t("Подтверждённые соответствия сохраняются для организации и используются при обработке следующих смет.")}</dd>
                 </div>
               </dl>
             </section>
 
             <p className="mt-8 text-2xs text-slate-400">
-              Обновлено{" "}
-              {new Intl.DateTimeFormat("ru-RU", {
+              {$t("Обновлено")}{$t(" ")}
+              {$t(new Intl.DateTimeFormat($t.locale, {
                 dateStyle: "long",
                 timeStyle: "short",
                 timeZone: "Europe/Moscow",
-              }).format(metrics.computedAt)}
+              }).format(metrics.computedAt))}
             </p>
           </>
         )}
 
         {!metrics && !error && (
-          <p className="mt-8 text-sm text-slate-500">Загрузка статистики…</p>
+          <p className="mt-8 text-sm text-slate-500">{$t("Загрузка статистики…")}</p>
         )}
   </>;
 }
 
-export default function StatusPage() {
+export default async function StatusPage(props: { params: Promise<{ locale: string }> }) {
+  const locale = asLocale((await props.params).locale);
+  setRequestLocale(locale);
+  const $t = makeTranslator(locale);
+
   return (
     <div className="min-h-screen bg-slate-50/70">
       <header className="border-b border-slate-200 bg-white/90 backdrop-blur-xl">
@@ -279,12 +288,10 @@ export default function StatusPage() {
         <div className="flex items-center gap-2.5">
           <Activity className="h-5 w-5 text-accent-600" aria-hidden />
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
-            Статистика сервиса
-          </h1>
+            {$t("Статистика сервиса")}</h1>
         </div>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
-          Общая статистика обработки смет. Данные об отдельных клиентах, оборудовании и стоимости заказов не публикуются.
-        </p>
+          {$t("Общая статистика обработки смет. Данные об отдельных клиентах, оборудовании и стоимости заказов не публикуются.")}</p>
 
         <Suspense fallback={<MetricsSkeleton />}>
           <StatusMetrics />

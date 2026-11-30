@@ -1,3 +1,5 @@
+
+import { useT } from "@shared/i18n/useT";
 import { SiteHeader } from "@widgets/site-header";
 import { Hero } from "@widgets/hero";
 import { HowItWorks } from "@widgets/how-it-works";
@@ -29,6 +31,8 @@ import { SiteFooter } from "@widgets/site-footer";
  * тревогу «а вдруг ошибётся», потом всё остальное.
  */
 export function LandingPage() {
+  const $t = useT();
+
   return (
     <>
       <SiteHeader />

@@ -1,7 +1,8 @@
+import { withLocalizedResponse } from "@shared/i18n/api";
 import { getJob } from "@/db/repositories/estimateJobs";
 import { getSession } from "@/db/repositories/sessions";
 import { jobActor, noStore, validJobId } from "../../_access";
-export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+ async function handleGET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const actor = await jobActor();
   if (!actor) return Response.json({ ok: false, error: "Войдите в аккаунт." }, { status: 401 });
   const { id } = await params;
@@ -15,3 +16,5 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     return Response.json({ ok: true, session: { ...session, id } }, { headers: noStore });
   } catch { return Response.json({ ok: false, error: "Не удалось открыть результат проверки." }, { status: 503 }); }
 }
+
+export const GET = withLocalizedResponse(handleGET);

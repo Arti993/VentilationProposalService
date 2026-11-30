@@ -1,3 +1,9 @@
+import { asLocale, localizedPath } from "@shared/i18n/config";
+import { makeTranslator } from "@shared/i18n/messages";
+import { localizedMetadata } from "@shared/i18n/metadata";
+import { setRequestLocale } from "next-intl/server";
+
+import { getTranslator } from "@shared/i18n/server";
 /**
  * Страница входа.
  *
@@ -13,10 +19,13 @@ import { getActor } from "@/lib/auth/guard";
 import { AuthForm } from "@features/auth";
 import { HeaderBar, HeaderBrand } from "@shared/ui/HeaderLayout";
 
-export const metadata = {
+const pageMetadata = {
   title: "Вход",
   description: "Вход в личный кабинет сервиса расчёта стоимости вентиляционного оборудования.",
 };
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  return localizedMetadata(pageMetadata, asLocale((await params).locale));
+}
 
 /**
  * Страница всегда рендерится на сервере, а не при сборке.
@@ -28,10 +37,14 @@ export const metadata = {
  */
 export const dynamic = "force-dynamic";
 
-export default async function LoginPage() {
+export default async function LoginPage(props: { params: Promise<{ locale: string }> }) {
+  const locale = asLocale((await props.params).locale);
+  setRequestLocale(locale);
+  const $t = makeTranslator(locale);
+
   const actor = await getActor();
   // Демо-сессия не должна закрывать доступ к входу и регистрации.
-  if (actor?.userId && !actor.isAnonymous) redirect("/app");
+  if (actor?.userId && !actor.isAnonymous) redirect(localizedPath("/app", locale));
 
   return (
     <main className="flex min-h-screen flex-col bg-slate-50">

@@ -21,6 +21,7 @@ export interface EstimateRow {
 
 /** Строки, которые заведомо не являются позициями. */
 const SKIP_PATTERNS: RegExp[] = [
+  /^(?:item(?: description| name)?|description|name|quantity|qty|unit|price|total)(?:\s*[|;,\t]|$)/i,
   /^\s*$/,
   /^(№|N\s*\|)/i,
   /^(наименование|название|позиция|товар)\b/i,

@@ -1,3 +1,4 @@
+import { withLocalizedResponse } from "@shared/i18n/api";
 /**
  * MCP-сервер: `POST /api/mcp`.
  *
@@ -77,7 +78,7 @@ export function OPTIONS(): Response {
  * бы, что любой, кто узнал адрес, читает прайс организации и жжёт наш
  * бюджет на эмбеддинги.
  */
-export async function POST(request: Request): Promise<Response> {
+ async function handlePOST(request: Request): Promise<Response> {
   const orgId = resolveOrgFromToken(request);
 
   if (!orgId) {
@@ -106,6 +107,9 @@ export async function POST(request: Request): Promise<Response> {
  * В stateless-режиме такого потока нет, поэтому отвечаем 405 — это
  * корректный сигнал клиенту «используй POST», а не ошибка.
  */
-export function GET(): Response {
+ function handleGET(): Response {
   return fail(405, "MCP-сервер принимает только POST (stateless, спецификация 2026-07-28).");
 }
+
+export const POST = withLocalizedResponse(handlePOST);
+export const GET = withLocalizedResponse(handleGET);

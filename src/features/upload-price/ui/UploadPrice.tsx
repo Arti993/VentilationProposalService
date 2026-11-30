@@ -1,4 +1,6 @@
 "use client";
+import { useT } from "@shared/i18n/useT";
+
 
 /**
  * Загрузка своего прайса.
@@ -20,7 +22,7 @@
  */
 
 import { useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@shared/i18n/navigation";
 import { AlertCircle, CheckCircle2, FileSpreadsheet, Loader2, LogIn, Upload } from "lucide-react";
 import { uploadPrice, type PriceUploadResult } from "../api/client";
 
@@ -61,6 +63,8 @@ function columnLabel(index: number | null): string {
 }
 
 export function UploadPrice({ onUploaded, variant = "card" }: Props) {
+  const $t = useT();
+
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const inputRef = useRef<HTMLInputElement>(null);
   const isNotice = variant === "notice";
@@ -111,18 +115,16 @@ export function UploadPrice({ onUploaded, variant = "card" }: Props) {
         </div>
         <div className="min-w-0">
           <h2 className="text-base font-semibold text-slate-900">
-            {isNotice ? "Используется демонстрационный прайс" : "Свой прайс"}
+            {$t(isNotice ? "Используется демонстрационный прайс" : "Свой прайс")}
           </h2>
           <p className="mt-1 text-sm leading-relaxed text-slate-700">
-            {isNotice ? (
+            {$t(isNotice ? (
               <>
-                Цены приведены для ознакомления. Загрузите прайс поставщика для расчёта коммерческих предложений.
-              </>
+                {$t("Цены приведены для ознакомления. Загрузите прайс поставщика для расчёта коммерческих предложений.")}</>
             ) : (
               <>
-                Выберите файл Excel или CSV с колонками «Наименование» и «Цена».
-              </>
-            )}
+                {$t("Выберите файл Excel или CSV с колонками «Наименование» и «Цена».")}</>
+            ))}
           </p>
         </div>
       </div>
@@ -147,26 +149,25 @@ export function UploadPrice({ onUploaded, variant = "card" }: Props) {
               }
             >
               <Upload className="h-4 w-4" aria-hidden />
-              Выбрать файл прайса
-            </label>
+              {$t("Выбрать файл прайса")}</label>
           </>
         )}
 
         {phase.kind === "confirm" && (
           <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-4">
             <p className="text-sm font-medium text-slate-900">
-              {isNotice
+              {$t(isNotice
                 ? `Загрузить прайс из файла «${phase.file.name}»?`
-                : `Заменить прайс файлом «${phase.file.name}»?`}
+                : `Заменить прайс файлом «${phase.file.name}»?`)}
             </p>
             {/*
               Главное предупреждение: загрузка не добавляет, а заменяет.
               Человек должен понимать последствие до нажатия, а не после.
             */}
             <p className="mt-1.5 text-sm leading-relaxed text-slate-700">
-              {isNotice
+              {$t(isNotice
                 ? "Новые расчёты будут использовать загруженный прайс. Ранее сформированные КП сохранят свои цены."
-                : "Новый файл полностью заменит текущий прайс. Ранее сформированные КП сохранят свои цены."}
+                : "Новый файл полностью заменит текущий прайс. Ранее сформированные КП сохранят свои цены.")}
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               <button
@@ -174,11 +175,10 @@ export function UploadPrice({ onUploaded, variant = "card" }: Props) {
                 className="btn-primary"
                 onClick={() => confirmUpload(phase.file)}
               >
-                {isNotice ? "Загрузить прайс" : "Заменить прайс"}
+                {$t(isNotice ? "Загрузить прайс" : "Заменить прайс")}
               </button>
               <button type="button" className="btn-secondary" onClick={reset}>
-                Отмена
-              </button>
+                {$t("Отмена")}</button>
             </div>
           </div>
         )}
@@ -186,40 +186,38 @@ export function UploadPrice({ onUploaded, variant = "card" }: Props) {
         {phase.kind === "uploading" && (
           <p className="flex items-center gap-2 text-sm text-slate-600">
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-            Загрузка прайса…
-          </p>
+            {$t("Загрузка прайса…")}</p>
         )}
 
         {phase.kind === "done" && (
           <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4">
             <p className="flex items-center gap-2 text-sm font-medium text-slate-900">
               <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden />
-              {isNotice
+              {$t(isNotice
                 ? `Прайс загружен: ${phase.result.inserted} позиций`
-                : `Прайс заменён: ${phase.result.inserted} позиций`}
+                : `Прайс заменён: ${phase.result.inserted} позиций`)}
             </p>
             <ul className="mt-2 space-y-1 text-sm text-slate-700">
               <li>
-                Распознаны размеры: {phase.result.quality.withDims} из{" "}
-                {phase.result.quality.total}
+                {$t("Распознаны размеры: ")}{$t(phase.result.quality.withDims)} {$t(" из")}{$t(" ")}
+                {$t(phase.result.quality.total)}
               </li>
               {/* Пропущенные строки показываем: это не ошибка, но человек
                   должен знать, что часть прайса не попала */}
               {phase.result.skipped > 0 && (
-                <li>Пропущено строк без названия или цены: {phase.result.skipped}</li>
+                <li>{$t("Пропущено строк без названия или цены: ")}{$t(phase.result.skipped)}</li>
               )}
               <li>
-                Цена: {columnLabel(phase.result.columns.price)}
-                {" · "}
-                Наименование: {columnLabel(phase.result.columns.name)}
+                {$t("Цена: ")}{$t(columnLabel(phase.result.columns.price))}
+                {$t(" · ")}
+                {$t("Наименование: ")}{$t(columnLabel(phase.result.columns.name))}
               </li>
             </ul>
             {phase.result.warning && (
-              <p className="mt-2 text-sm text-amber-800">{phase.result.warning}</p>
+              <p className="mt-2 text-sm text-amber-800">{$t(phase.result.warning)}</p>
             )}
             <button type="button" className="btn-secondary mt-3" onClick={reset}>
-              Загрузить другой файл
-            </button>
+              {$t("Загрузить другой файл")}</button>
           </div>
         )}
 
@@ -227,11 +225,11 @@ export function UploadPrice({ onUploaded, variant = "card" }: Props) {
           <div className="rounded-xl border border-red-200 bg-red-50/60 p-4">
             <p className="flex items-start gap-2 text-sm font-medium text-slate-900">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" aria-hidden />
-              {phase.result.error}
+              {$t(phase.result.error)}
             </p>
             {phase.result.hint && (
               <p className="mt-1.5 pl-6 text-sm leading-relaxed text-slate-700">
-                {phase.result.hint}
+                {$t(phase.result.hint)}
               </p>
             )}
             {/*
@@ -249,12 +247,10 @@ export function UploadPrice({ onUploaded, variant = "card" }: Props) {
                 className="btn-primary mt-3 ml-6 inline-flex items-center gap-1.5 px-3.5 py-2 text-sm"
               >
                 <LogIn className="h-4 w-4" aria-hidden />
-                Войти или зарегистрироваться
-              </Link>
+                {$t("Войти или зарегистрироваться")}</Link>
             )}
             <button type="button" className="btn-secondary mt-3" onClick={reset}>
-              Выбрать другой файл
-            </button>
+              {$t("Выбрать другой файл")}</button>
           </div>
         )}
       </div>

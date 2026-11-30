@@ -1,4 +1,6 @@
 "use client";
+import { useT } from "@shared/i18n/useT";
+
 
 /**
  * Пользователь в шапке: аватар, имя и меню перехода в кабинет.
@@ -24,8 +26,8 @@
  * поэтому шапка не прыгает.
  */
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@shared/i18n/navigation";
+import { useRouter } from "@shared/i18n/navigation";
 import { ChevronDown, History, LogIn, Settings } from "lucide-react";
 import { Avatar } from "@shared/ui/Avatar";
 import { getCurrentUser, type AuthUser } from "@features/auth/api/client";
@@ -50,6 +52,8 @@ export interface UserMenuProps {
 type Shown = { name: string; email: string; image: string | null } | null | undefined;
 
 export function UserMenu({ user }: UserMenuProps) {
+  const $t = useT();
+
   const router = useRouter();
   const [fetched, setFetched] = useState<AuthUser | null | undefined>(
     user === undefined ? undefined : null,
@@ -115,8 +119,7 @@ export function UserMenu({ user }: UserMenuProps) {
     return (
       <Link prefetch={true} href="/login" className="btn-secondary gap-1.5 px-3 py-1.5 text-xs sm:text-sm">
         <LogIn className="h-3.5 w-3.5" aria-hidden />
-        Войти
-      </Link>
+        {$t("Войти")}</Link>
     );
   }
 
@@ -129,7 +132,7 @@ export function UserMenu({ user }: UserMenuProps) {
         onFocus={() => router.prefetch("/account")}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={`Аккаунт: ${shown.name}. Открыть меню`}
+        aria-label={$t(`Аккаунт: ${shown.name}. Открыть меню`)}
         className="flex items-center gap-2 rounded-full py-1 pl-1 pr-1.5 text-sm text-slate-700 transition-colors hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
       >
         <Avatar image={shown.image} name={shown.name} size={30} />
@@ -160,8 +163,7 @@ export function UserMenu({ user }: UserMenuProps) {
           </div>
           <Link prefetch={true} href="/history" role="menuitem" onClick={() => setOpen(false)}
             className="flex items-center gap-2 px-4 py-3 text-sm text-slate-700 transition-colors hover:bg-slate-50">
-            <History className="h-4 w-4 text-slate-500" aria-hidden />История смет
-          </Link>
+            <History className="h-4 w-4 text-slate-500" aria-hidden />{$t("История смет")}</Link>
           <Link
             prefetch={true} href="/account"
             role="menuitem"
@@ -169,8 +171,7 @@ export function UserMenu({ user }: UserMenuProps) {
             className="flex items-center gap-2 px-4 py-3 text-sm text-slate-700 transition-colors hover:bg-slate-50"
           >
             <Settings className="h-4 w-4 text-slate-500" aria-hidden />
-            Настройки аккаунта
-          </Link>
+            {$t("Настройки аккаунта")}</Link>
         </div>
       )}
     </div>

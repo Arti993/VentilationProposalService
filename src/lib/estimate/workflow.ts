@@ -21,12 +21,12 @@ export async function prepareJob(id: string, attempt: number) {
     return { pending: job.pending.length };
   }
   const rows = await prepareEstimateRows(job.input.rows, job.input.price, job.orgId);
-  const matches = await processRows(rows, job.input.price, { useLlm: false, concurrency: 3 });
+  const matches = await processRows(rows, job.input.price, { useLlm: false, concurrency: 3, locale: job.input.locale });
   const positions = createSession(job.name, matches).positions;
   const pending = matches.flatMap((result, index) => result.source === "none" ? [index] : []);
   const results = Object.fromEntries(positions.map((p,index) => [String(index),p]));
   const sql = jobSql();
-  await sql`update estimate_jobs set status='processing',prepared=true,input=${JSON.stringify({ rows, price: job.input.price })}::jsonb,
+  await sql`update estimate_jobs set status='processing',prepared=true,input=${JSON.stringify({ ...job.input, rows })}::jsonb,
     results=${JSON.stringify(results)}::jsonb,pending=${JSON.stringify(pending)}::jsonb,processed=total-${pending.length},updated_at=now()
     where id=${id}::uuid and attempt=${attempt} and not prepared and status='queued'`;
   return { pending: pending.length };
@@ -39,7 +39,7 @@ export async function processJobBatch(id: string, attempt: number, offset: numbe
   if (job.completedBatch !== offset) throw new FatalError("ESTIMATE_JOB_ORDER");
   const indices = job.pending.slice(offset, offset + BATCH);
   const rows = indices.map(i => job.input.rows[i]!);
-  const matches = await processRows(rows, job.input.price, { concurrency: 3 });
+  const matches = await processRows(rows, job.input.price, { concurrency: 3, locale: job.input.locale });
   const positions = createSession(job.name, matches).positions;
   const updates = Object.fromEntries(positions.map((p,i) => [String(indices[i]), { ...p, posNo: indices[i]! + 1 }]));
   const sql = jobSql();

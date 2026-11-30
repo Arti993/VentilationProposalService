@@ -1,3 +1,6 @@
+import type { Locale } from "../../shared/i18n/config.ts";
+import { translateText } from "../../shared/i18n/messages.ts";
+
 /** Follow-ups share the answer's model call and trusted server-side history. */
 export const FOLLOWUP_PROMPT = `
 
@@ -26,15 +29,15 @@ export function splitFollowups(raw: string): { answer: string; suggestions: stri
   }
 }
 
-export function selectFollowups(proposed: string[], history: Turn[], hasEstimate: boolean): string[] {
-  const seen = new Set(history.filter((t) => t.role === "user").map((t) => normalize(t.text)));
+export function selectFollowups(proposed: string[], history: Turn[], hasEstimate: boolean, locale: Locale = "ru"): string[] {
+  const seen = new Set(history.filter((t) => t.role === "user").map((t) => normalize(translateText(t.text, locale))));
   const result: string[] = [];
   // A malformed or truncated metadata block must not break the answer.
   const fallback = hasEstimate
     ? ["Какие позиции сметы требуют уточнения?", "Какие позиции остались без цены?", "Подготовь краткую сводку по смете для клиента"]
     : ["Какие типы изделий есть в прайсе?", "Какие размеры воздуховодов есть в прайсе?", "Какие отводы есть в прайсе?"];
   for (const candidate of [...proposed, ...fallback]) {
-    const text = candidate.trim();
+    const text = translateText(candidate.trim(), locale);
     const key = normalize(text);
     if (!key || text.length > 120 || /[<>\n\r]/.test(text) || seen.has(key)) continue;
     seen.add(key);
