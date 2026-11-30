@@ -13,6 +13,7 @@ interface DownloadProposalProps {
   className?: string;
   /** На телефоне в шапке оставляем только иконку. */
   compact?: boolean;
+  report?: boolean;
 }
 
 /**
@@ -26,6 +27,7 @@ export function DownloadProposal({
   pricedCount,
   className,
   compact = false,
+  report = false,
 }: DownloadProposalProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -34,15 +36,16 @@ export function DownloadProposal({
     setBusy(true);
     setError(null);
     try {
-      await downloadProposal(sessionId);
+      await downloadProposal(sessionId, report);
     } catch (e) {
-      setError(requestErrorMessage(e, "Не удалось скачать КП. Попробуйте ещё раз."));
+      setError(requestErrorMessage(e, report ? "Не удалось скачать отчёт. Попробуйте ещё раз." : "Не удалось скачать КП. Попробуйте ещё раз."));
     } finally {
       setBusy(false);
     }
   };
 
-  const disabled = busy || pricedCount === 0;
+  const disabled = busy || (!report && pricedCount === 0);
+  const label = report ? "Скачать отчёт" : "Скачать КП";
 
   return (
     <div className={cn("flex flex-col items-start gap-1", className)}>
@@ -51,9 +54,9 @@ export function DownloadProposal({
         onClick={handle}
         disabled={disabled}
         className={cn("btn-primary text-sm", compact && "px-2.5 sm:px-5")}
-        aria-label={busy ? "Формирование КП" : "Скачать КП"}
+        aria-label={busy ? "Подготовка документа" : label}
         title={
-          pricedCount === 0
+          report ? "Полный отчёт о проверке сметы в DOCX" : pricedCount === 0
             ? "Для скачивания КП нужна хотя бы одна позиция с ценой"
             : `Скачать документ: ${pricedCount} позиций с ценой`
         }
@@ -66,7 +69,7 @@ export function DownloadProposal({
         ) : (
           <>
             <Download className="h-4 w-4" />
-            <span className={cn(compact && "hidden sm:inline")}>Скачать КП</span>
+            <span className={cn(compact && "hidden sm:inline")}>{label}</span>
           </>
         )}
       </button>

@@ -104,7 +104,7 @@ export async function GET(req: Request): Promise<Response> {
              where id in (
                select id from estimates
                 where notified_at is null
-                  and expires_at > now()
+                  and (retained or expires_at > now())
                   and priced_count > 0
                 order by created_at
                 limit ${limit}
@@ -118,7 +118,7 @@ export async function GET(req: Request): Promise<Response> {
           select id, name, total_sum, total_count, priced_count,
                  created_at, 'x'::text as download_url
             from estimates
-           where expires_at > now()
+           where (retained or expires_at > now())
              and priced_count > 0
            order by created_at desc
            limit ${limit}

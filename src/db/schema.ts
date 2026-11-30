@@ -21,6 +21,8 @@ import {
   uniqueIndex,
   serial,
   customType,
+  boolean,
+  uuid,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
@@ -139,9 +141,22 @@ export const priceItems = pgTable(
  * оставалась строка с именем файла — такой мусор не видит никто и не
  * вычистит никогда.
  */
+/** Immutable parsed price snapshots; embeddings are deliberately not archived. */
+export const priceVersions = pgTable("price_versions", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  orgId: text("org_id").notNull(),
+  fileName: text("file_name").notNull(),
+  itemCount: integer("item_count").notNull(),
+  items: jsonb("items").notNull(),
+  source: text("source", { enum: ["upload", "restore", "baseline"] }).notNull(),
+  restoredFrom: uuid("restored_from"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [index("price_versions_org_created_idx").on(t.orgId, t.createdAt, t.id)]);
+
 export const priceMeta = pgTable("price_meta", {
   /** Один прайс на организацию: она и есть ключ */
   orgId: text("org_id").primaryKey(),
+  activeVersionId: uuid("active_version_id"),
   /** Имя файла, который загрузил пользователь */
   fileName: text("file_name").notNull(),
   /** Сколько позиций разобралось — для честного «215 позиций» */
@@ -173,8 +188,9 @@ export const estimates = pgTable(
     needsHumanCount: integer("needs_human_count").notNull().default(0),
     offTopicCount: integer("off_topic_count").notNull().default(0),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
-    /** Срок жизни: чистим крон-задачей или при чтении */
+    /** Срок временной сметы; retained исключает её из очистки. */
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    retained: boolean("retained").notNull().default(false),
 
     /**
      * Когда КП отдали внешней автоматизации (n8n).
@@ -227,6 +243,7 @@ export const estimates = pgTable(
     // Главный запрос личного кабинета: «сметы этой организации, свежие
     // первыми». Без индекса на тысяче смет это последовательное чтение.
     index("estimates_org_idx").on(t.orgId, t.createdAt),
+    index("estimates_history_idx").on(t.orgId, t.createdAt.desc(), t.id.desc()),
   ],
 );
 
