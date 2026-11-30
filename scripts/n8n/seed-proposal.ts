@@ -74,7 +74,7 @@ async function main() {
     async (sql) =>
       sql<{ id: string }[]>`
         update estimates set notified_at = null
-         where expires_at > now() and priced_count > 0
+         where (retained or expires_at > now()) and priced_count > 0
         returning id
       `,
     { label: "сброс отметки" },

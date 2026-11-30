@@ -12,7 +12,8 @@
  * загрузке файла, она только расставляет блоки. Так у неё нет причин
  * меняться, когда меняется форма.
  */
-import { UserRound } from "lucide-react";
+import Link from "next/link";
+import { History, ArrowUpRight, UserRound } from "lucide-react";
 import { HeaderBar, HeaderBrand } from "@shared/ui/HeaderLayout";
 import { UserMenu } from "@widgets/user-menu";
 import { AccountSettings, PriceCard } from "@features/account-settings";
@@ -51,6 +52,11 @@ export function AccountPage({ user, price }: AccountPageProps) {
             initialImage={user.image}
             email={user.email}
           />
+          <Link prefetch={true} href="/history" className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-sm transition-colors hover:border-accent-300">
+            <History className="h-5 w-5 shrink-0 text-accent-600" aria-hidden />
+            <span className="flex-1 font-medium">История смет</span>
+            <ArrowUpRight className="h-4 w-4 text-slate-400" aria-hidden />
+          </Link>
           <PriceCard
             hasOwnPrice={price.hasOwnPrice}
             fileName={price.fileName}

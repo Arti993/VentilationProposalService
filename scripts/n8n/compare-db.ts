@@ -16,6 +16,7 @@ interface Row {
   priced_count: number;
   notified_at: Date | null;
   expires_at: Date;
+  retained: boolean;
 }
 
 async function main() {
@@ -23,7 +24,7 @@ async function main() {
   const rows = await withRetry(
     async (sql) =>
       sql<Row[]>`
-        select id, name, total_sum, priced_count, notified_at, expires_at
+        select id, name, total_sum, priced_count, notified_at, expires_at, retained
           from estimates order by created_at desc limit 10
       `,
     { label: "сметы" },
@@ -34,7 +35,7 @@ async function main() {
   }
   const now = Date.now();
   for (const r of rows) {
-    const expired = r.expires_at.getTime() < now;
+    const expired = !r.retained && r.expires_at.getTime() < now;
     const pending = r.notified_at === null;
     const ok = !expired && pending && r.priced_count > 0;
     console.log(`  ${r.id.slice(0, 8)} ${r.name}`);
@@ -50,7 +51,7 @@ async function main() {
     async (sql) =>
       sql<{ n: number }[]>`
         select count(*)::int as n from estimates
-         where notified_at is null and expires_at > now() and priced_count > 0
+         where notified_at is null and (retained or expires_at > now()) and priced_count > 0
       `,
     { label: "фильтр" },
   );

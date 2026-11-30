@@ -26,7 +26,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronDown, LogIn, Settings } from "lucide-react";
+import { ChevronDown, History, LogIn, Settings } from "lucide-react";
 import { Avatar } from "@shared/ui/Avatar";
 import { getCurrentUser, type AuthUser } from "@features/auth/api/client";
 
@@ -158,6 +158,10 @@ export function UserMenu({ user }: UserMenuProps) {
             <p className="truncate text-sm font-medium text-slate-900">{shown.name}</p>
             <p className="mt-0.5 truncate text-xs text-slate-500">{shown.email}</p>
           </div>
+          <Link prefetch={true} href="/history" role="menuitem" onClick={() => setOpen(false)}
+            className="flex items-center gap-2 px-4 py-3 text-sm text-slate-700 transition-colors hover:bg-slate-50">
+            <History className="h-4 w-4 text-slate-500" aria-hidden />История смет
+          </Link>
           <Link
             prefetch={true} href="/account"
             role="menuitem"

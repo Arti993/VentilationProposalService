@@ -25,11 +25,9 @@ import type {
 const TTL_MS = 24 * 60 * 60 * 1000;
 
 /**
- * Время жизни сметы организации: год.
- *
- * Дольше, чем у анонима, и это осознанно: «моя работа пропала за ночь» —
- * не то, чего ждут от личного кабинета. Год, а не «вечно»: хранить чужие
- * коммерческие данные бессрочно — ответственность, а не удобство.
+ * Совместимый срок expires_at для предыдущей версии приложения.
+ * Сметы организаций сохраняются без срока удаления: retained=true.
+ * Демо-сметы по-прежнему ограничены TTL_MS.
  */
 const ORG_TTL_MS = 365 * 24 * 60 * 60 * 1000;
 
@@ -50,6 +48,7 @@ interface HeadRow {
   off_topic_count: number;
   created_at: Date;
   expires_at: Date;
+  retained: boolean;
   org_id: string | null;
 }
 
@@ -108,13 +107,13 @@ export async function saveSession(
         insert into estimates (
           id, name, total_sum, total_count, priced_count,
           not_found_count, needs_human_count, off_topic_count, expires_at,
-          org_id, created_by, parse_ms
+          org_id, created_by, parse_ms, retained
         ) values (
           ${id}, ${session.name}, ${String(session.stats.totalSum)},
           ${session.stats.total}, ${session.stats.priced},
           ${session.stats.notFound}, ${session.stats.needsHuman},
           ${session.stats.offTopic}, ${expiresAt},
-          ${owner.orgId}, ${owner.userId ?? null}, ${parseMs ?? null}
+          ${owner.orgId}, ${owner.userId ?? null}, ${parseMs ?? null}, ${Boolean(owner.orgId) && !isDemoOrg(owner.orgId)}
         )
       `;
     },
@@ -193,7 +192,7 @@ export async function getSession(
       const rows = await sql<HeadRow[]>`
         select id, name, total_sum, total_count, priced_count,
                not_found_count, needs_human_count, off_topic_count,
-               created_at, expires_at, org_id
+               created_at, expires_at, org_id, retained
           from estimates where id = ${id} limit 1
       `;
       return rows[0];
@@ -212,7 +211,7 @@ export async function getSession(
     return null;
   }
 
-  if (head.expires_at.getTime() < Date.now()) {
+  if (!head.retained && head.expires_at.getTime() < Date.now()) {
     await withRetry(
       async (sql) => {
         await sql`delete from estimates where id = ${id}`;
@@ -235,9 +234,9 @@ export async function getSession(
     { label: "чтение позиций" },
   );
 
-  // Проверка целостности: шапка без позиций означает неудачную запись
-  if (head.total_count > 0 && positions.length === 0) {
-    console.error(`[sessions] сессия ${id} без позиций — считаем недействительной`);
+  // Проверка целостности: число сохранённых позиций должно совпадать с шапкой
+  if (positions.length !== head.total_count) {
+    console.error(`[sessions] сессия ${id} с неполным набором позиций — считаем недействительной`);
     return null;
   }
 
@@ -277,7 +276,7 @@ export async function purgeExpired(): Promise<number> {
   return withRetry(
     async (sql) => {
       const rows = await sql<{ id: string }[]>`
-        delete from estimates where expires_at < now() returning id
+        delete from estimates where not retained and expires_at < now() returning id
       `;
       return rows.length;
     },

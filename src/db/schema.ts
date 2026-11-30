@@ -21,6 +21,7 @@ import {
   uniqueIndex,
   serial,
   customType,
+  boolean,
   uuid,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
@@ -187,8 +188,9 @@ export const estimates = pgTable(
     needsHumanCount: integer("needs_human_count").notNull().default(0),
     offTopicCount: integer("off_topic_count").notNull().default(0),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
-    /** Срок жизни: чистим крон-задачей или при чтении */
+    /** Срок временной сметы; retained исключает её из очистки. */
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    retained: boolean("retained").notNull().default(false),
 
     /**
      * Когда КП отдали внешней автоматизации (n8n).
@@ -241,6 +243,7 @@ export const estimates = pgTable(
     // Главный запрос личного кабинета: «сметы этой организации, свежие
     // первыми». Без индекса на тысяче смет это последовательное чтение.
     index("estimates_org_idx").on(t.orgId, t.createdAt),
+    index("estimates_history_idx").on(t.orgId, t.createdAt.desc(), t.id.desc()),
   ],
 );
 
