@@ -177,11 +177,11 @@ export async function askAgent(
  * JSON вместо сообщения. Поэтому качаем через fetch, проверяем ответ и
  * сами создаём ссылку для сохранения.
  */
-export async function downloadProposal(sessionId: string): Promise<void> {
-  const res = await fetch(`/api/proposal/${sessionId}`);
+export async function downloadProposal(sessionId: string, report = false): Promise<void> {
+  const res = await fetch(report ? `/api/estimates/${encodeURIComponent(sessionId)}/report` : `/api/proposal/${encodeURIComponent(sessionId)}`);
 
   if (!res.ok) {
-    let msg = "Не удалось скачать КП. Попробуйте ещё раз.";
+    let msg = report ? "Не удалось скачать отчёт. Попробуйте ещё раз." : "Не удалось скачать КП. Попробуйте ещё раз.";
     try {
       const json = (await res.json()) as ApiError;
       if (json.error) msg = json.error;
