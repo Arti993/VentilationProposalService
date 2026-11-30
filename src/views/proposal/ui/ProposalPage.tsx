@@ -132,42 +132,9 @@ export function ProposalPage({ user }: ProposalPageProps) {
       {/* ── Шапка приложения ───────────────────────────────── */}
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur-xl">
         <HeaderBar>
-          <HeaderBrand compact={Boolean(session)} />
+          <HeaderBrand />
 
-          <div className="flex shrink-0 items-center gap-2">
-            {session ? (
-              <>
-                <DownloadProposal
-                  sessionId={session.id}
-                  pricedCount={session.stats.priced}
-                  compact
-                />
-                <button
-                  type="button"
-                  className="btn-secondary !px-2.5 lg:!px-5"
-                  onClick={() => {
-                    setSession(null);
-                    setPendingQuestion(null);
-                  }}
-                  aria-label="Загрузить новую смету"
-                >
-                  <Plus className="h-4 w-4" />
-                  <span className="hidden lg:inline">Новая смета</span>
-                </button>
-              </>
-            ) : null}
-
-            {/*
-              Вход и состояние пользователя — ВСЕГДА справа.
-
-              Раньше страница /login существовала, но ссылки на неё не было
-              нигде: человек получал «Войдите или зарегистрируйтесь» при
-              попытке загрузить свой прайс и не мог найти, где это сделать.
-              Кнопка стоит вне ветки `session` намеренно — вход нужен и до
-              загрузки сметы, и после.
-            */}
-            <UserMenu user={user} />
-          </div>
+          <UserMenu user={user} />
         </HeaderBar>
       </header>
 
@@ -291,7 +258,28 @@ export function ProposalPage({ user }: ProposalPageProps) {
               {/* Левая колонка. minmax(0,1fr) обязателен: без него
                   таблица распирает колонку и появляется горизонтальный скролл. */}
               <section className="min-w-0 space-y-4">
-                <SummaryCards stats={session.stats} />
+                <section aria-label="Итоги и действия с КП" className="space-y-3">
+                  <SummaryCards stats={session.stats} />
+                  <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
+                    <DownloadProposal
+                      sessionId={session.id}
+                      pricedCount={session.stats.priced}
+                      className="w-full sm:order-2 sm:w-auto [&>button]:w-full"
+                    />
+                    <button
+                      type="button"
+                      className="btn-secondary w-full sm:order-1 sm:w-auto"
+                      onClick={() => {
+                        setSession(null);
+                        setPendingQuestion(null);
+                      }}
+                      aria-label="Загрузить новую смету"
+                    >
+                      <Plus className="h-4 w-4" aria-hidden />
+                      Новая смета
+                    </button>
+                  </div>
+                </section>
                 <EstimateTable
                   positions={session.positions}
                   onSelect={selectPosition}
