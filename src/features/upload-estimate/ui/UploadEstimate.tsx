@@ -14,6 +14,7 @@ import { useCallback, useRef, useState, type DragEvent } from "react";
 import { UploadCloud, FileText, Loader2, X, ArrowRight } from "lucide-react";
 import { cn } from "@shared/lib/cn";
 import { useEstimateUpload } from "../model/useEstimateUpload";
+import { DictatedEstimate } from "./DictatedEstimate";
 import { EstimateJobProgress } from "./EstimateJobProgress";
 import type { EstimateSession } from "@entities/estimate/model/types";
 
@@ -49,6 +50,8 @@ export function UploadEstimate({ onLoaded }: UploadEstimateProps) {
   const $t = useT();
 
   const [dragging, setDragging] = useState(false);
+  const [dictate, setDictate] = useState(false);
+  const [dictationBusy, setDictationBusy] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const { busy, error, setError, job, submit: upload, retry, forget } = useEstimateUpload(onLoaded);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -99,7 +102,11 @@ export function UploadEstimate({ onLoaded }: UploadEstimateProps) {
 
   return (
     <div className="space-y-4">
+      <div role="group" aria-label={$t("Способ добавления сметы")} className="flex gap-1 rounded-xl bg-slate-100 p-1">
+        {[false,true].map(voice => <button key={String(voice)} type="button" aria-pressed={dictate === voice} disabled={busy || dictationBusy || !!job} onClick={()=>{setDictate(voice);setError(null);}} className={cn("min-h-10 flex-1 rounded-lg px-3 text-sm font-medium transition-colors disabled:opacity-50",dictate===voice?"bg-white text-slate-900":"text-slate-500 hover:text-slate-800")}>{$t(voice?"Надиктовать":"Загрузить файл")}</button>)}
+      </div>
       {job && <EstimateJobProgress job={job} busy={busy} onRetry={() => void retry()} onForget={forget} />}
+      {dictate ? (!job && <DictatedEstimate disabled={busy} externalError={error} onConfirm={upload} onWorking={setDictationBusy} />) : <>
       <div
         onDragOver={(e) => {
           e.preventDefault();
@@ -240,6 +247,7 @@ export function UploadEstimate({ onLoaded }: UploadEstimateProps) {
         >
           {$t("Смета склада")}</button>
       </div>
+      </>}
     </div>
   );
 }

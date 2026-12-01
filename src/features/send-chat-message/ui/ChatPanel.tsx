@@ -1,4 +1,5 @@
 "use client";
+import { getCurrentUser } from "@features/auth/api/client";
 import { VoiceInput } from "./VoiceInput";
 import { useT } from "@shared/i18n/useT";
 import { TranslatedText } from "@shared/i18n/TranslatedText";
@@ -325,7 +326,7 @@ export function ChatPanel({
           className="field min-w-0 flex-1 resize-none !rounded-xl !py-2.5 !text-sm"
           aria-label={$t("Вопрос ассистенту")}
         />
-        <VoiceInput disabled={busy} onBusy={setVoiceBusy} onError={setError} onText={text => {
+        <VoiceInput authorize={async () => !!(await getCurrentUser())} disabled={busy} onBusy={setVoiceBusy} onError={setError} onText={text => {
           const question = [input.trim(), text.trim()].filter(Boolean).join(" ");
           if (question.length > 2000) {
             setInput(question);

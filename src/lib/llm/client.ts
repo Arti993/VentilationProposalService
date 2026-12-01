@@ -47,6 +47,7 @@ export interface ModelOptions {
   temperature?: number;
   maxTokens?: number;
   timeoutMs?: number;
+  maxRetries?: number;
 }
 
 /**
@@ -61,7 +62,7 @@ export function createChatModel(opts: ModelOptions = {}): ChatOpenAI {
     temperature: opts.temperature ?? 0,
     maxTokens: opts.maxTokens ?? 1000,
     timeout: opts.timeoutMs ?? 45_000,
-    maxRetries: 2,
+    maxRetries: opts.maxRetries ?? 2,
     apiKey: requireKey(),
     configuration: {
       baseURL: baseUrl(),
