@@ -809,5 +809,11 @@
   "Отменить голосовой ввод": "Cancel voice input",
   "Сократите вопрос до 2000 символов.": "Shorten your question to 2,000 characters.",
   "После распознавания вопрос отправится ассистенту автоматически.": "Your question will be sent to the assistant automatically after transcription.",
-  "До 1 минуты. После распознавания вопрос отправится автоматически.": "Up to 1 minute. Your question will be sent automatically after transcription."
+  "До 1 минуты. После распознавания вопрос отправится автоматически.": "Up to 1 minute. Your question will be sent automatically after transcription.",
+  "Создаёт КП из текста сметы": "Creates a quote from estimate text",
+  "«составь КП по этим позициям»": "“create a quote for these items”",
+  "Показывает состояние и прогресс расчёта": "Shows calculation status and progress",
+  "«готов ли расчёт?»": "“is the calculation ready?”",
+  "Готовит ссылку на скачивание DOCX": "Provides a DOCX download link",
+  "«скачать готовое КП»": "“download the completed quote”"
 }

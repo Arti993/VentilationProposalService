@@ -37,6 +37,9 @@ const MCP_URL = `${BASE}/api/mcp`;
 
 /** Инструменты — те же, что в `src/lib/mcp/server.ts`. */
 const TOOLS = [
+  {name:"create_proposal",what:"Создаёт КП из текста сметы",example:"«составь КП по этим позициям»"},
+  {name:"get_proposal_status",what:"Показывает состояние и прогресс расчёта",example:"«готов ли расчёт?»"},
+  {name:"export_docx",what:"Готовит ссылку на скачивание DOCX",example:"«скачать готовое КП»"},
   {
     name: "search_price",
     what: "Ищет позиции в прайсе по смыслу",

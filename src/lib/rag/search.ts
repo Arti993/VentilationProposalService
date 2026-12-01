@@ -51,7 +51,7 @@ interface PriceRow {
  */
 export async function searchPrice(
   query: string,
-  { limit = 5, minSimilarity = 0 }: { limit?: number; minSimilarity?: number } = {},
+  { limit = 5, minSimilarity = 0, orgId }: { limit?: number; minSimilarity?: number; orgId?: string } = {},
 ): Promise<SearchHit[]> {
   const vec = await embedText(query);
   const literal = toVectorLiteral(vec);
@@ -79,6 +79,7 @@ export async function searchPrice(
             (p.embedding <=> q.v)::float8 AS dist
           FROM price_items p, q
           WHERE p.embedding IS NOT NULL
+            AND (${orgId ?? null}::text IS NULL OR p.org_id=${orgId ?? null})
         )
         SELECT code, raw_name, price, type, dims_key, dist
         FROM scored
