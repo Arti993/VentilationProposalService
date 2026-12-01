@@ -1,6 +1,6 @@
 import { getActor } from "@/lib/auth/guard";
 import { clientKey, consume } from "@/lib/limits/usage";
-import { transcribe } from "@/lib/voice/transcribe";
+import { transcribe, TranscriptionError } from "@/lib/voice/transcribe";
 import { VOICE_BYTES, validateVoice } from "@shared/lib/voice";
 import { withLocalizedResponse } from "@shared/i18n/api";
 export const runtime = "nodejs";
@@ -76,7 +76,8 @@ async function handlePOST(req: Request) {
       { ok: true, text },
       { headers: { "Cache-Control": "no-store" } },
     );
-  } catch {
+  } catch (failure) {
+    console.error("[api/voice]", {reason:failure instanceof TranscriptionError?failure.reason:req.signal.aborted?"cancelled":"processing",status:failure instanceof TranscriptionError?failure.status:undefined});
     return error("Не удалось распознать речь. Попробуйте ещё раз.", 502);
   }
 }
