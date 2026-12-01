@@ -1,4 +1,5 @@
 "use client";
+import { VoiceInput } from "./VoiceInput";
 import { useT } from "@shared/i18n/useT";
 import { TranslatedText } from "@shared/i18n/TranslatedText";
 
@@ -83,9 +84,11 @@ export function ChatPanel({
 
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
+  const [voiceBusy, setVoiceBusy] = useState(false);
   const [followups, setFollowups] = useState<string[]>([]);
   const conversationRef = useRef<string | null>(null);
   const sendingRef = useRef(false);
+  const deferredQuestion = useRef(false);
   const [busy, setBusy] = useState(false);
   const [answerReady, setAnswerReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -100,7 +103,7 @@ export function ChatPanel({
   const send = useCallback(
     async (question: string) => {
       const q = question.trim();
-      if (!q || sendingRef.current) return;
+      if (!q || q.length > 2000 || sendingRef.current || voiceBusy) return;
       sendingRef.current = true;
       conversationRef.current ??= crypto.randomUUID();
 
@@ -148,19 +151,21 @@ export function ChatPanel({
         setSteps([]);
       }
     },
-    [sessionId],
+    [sessionId, voiceBusy],
   );
 
   // Внешний вопрос (клик по позиции в таблице) — задаём один раз
   useEffect(() => {
-    if (initialQuestion) {
+    if (initialQuestion && voiceBusy) deferredQuestion.current = true;
+    if (initialQuestion && !voiceBusy) {
       onInitialConsumed?.();
-      void send(initialQuestion);
-      // send меняется при каждом сообщении, поэтому подписка намеренно
-      // зависит только от initialQuestion: иначе был бы бесконечный цикл
+      // A question selected while dictating joins the draft rather than discarding it.
+      if (deferredQuestion.current) { deferredQuestion.current = false; setInput(previous => previous.trim() ? previous + "\n" + initialQuestion : initialQuestion); }
+      else void send(initialQuestion);
+      // Повторяем обработку только при смене внешнего вопроса или завершении записи.
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialQuestion]);
+  }, [initialQuestion, voiceBusy]);
 
   return (
     <div className="flex h-full flex-col">
@@ -289,6 +294,7 @@ export function ChatPanel({
               // отправки, и без явного типа браузер считает их
               // отправляющими — сабмит формы вместо вопроса
               type="button"
+              disabled={voiceBusy}
               onClick={() => send($t(s))}
               className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs
                          text-slate-600 transition-all hover:border-accent-300
@@ -300,6 +306,7 @@ export function ChatPanel({
         </div>
       )}
 
+      {input.length > 2000 && <p role="alert" className="mb-2 text-xs text-rose-600">{$t("Сократите вопрос до 2000 символов.")}</p>}
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -307,17 +314,22 @@ export function ChatPanel({
         }}
         className="flex items-end gap-2 border-t border-slate-100 pt-3"
       >
-        <input
+        <textarea
+          rows={2}
+          maxLength={2000}
+          readOnly={voiceBusy}
+          onKeyDown={(event) => { if(event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {event.preventDefault();event.currentTarget.form?.requestSubmit();} }}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder={$t(messages.length === 0 ? "Задайте вопрос по смете или прайсу" : "Продолжите диалог…")}
-          className="field !rounded-xl !py-2.5 !text-sm"
+          className="field min-w-0 flex-1 resize-none !rounded-xl !py-2.5 !text-sm"
           aria-label={$t("Вопрос ассистенту")}
         />
+        <VoiceInput disabled={busy} onBusy={setVoiceBusy} onError={setError} onText={text => setInput(previous => previous.trim() ? previous.trimEnd() + " " + text : text)} />
         <button
           type="submit"
           className="btn-primary !px-3 !py-2.5"
-          disabled={!input.trim() || busy}
+          disabled={!input.trim() || input.length > 2000 || busy || voiceBusy}
           aria-label={$t("Отправить")}
         >
           <Send className="h-4 w-4" />
