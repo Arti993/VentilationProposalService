@@ -99,7 +99,7 @@ async function main() {
     fail("токен в окружении", "нет переменной MCP_TOKEN_*");
     process.exit(1);
   }
-  ok("токен найден", `${TOKEN.slice(0, 6)}… (${TOKEN.length} символов)`);
+  ok("токен настроен");
 
   // ── 1. Авторизация ──────────────────────────────────────
   console.log("\n=== Авторизация ===");
@@ -145,6 +145,10 @@ async function main() {
     if (found.length === 0) ok("инструментов изменения цены нет");
     else fail("инструментов изменения цены нет", found.map((t) => t.name).join(", "));
 
+    for (const name of ["create_proposal", "get_proposal_status", "export_docx"]) {
+      if (tools.some(t => t.name === name)) ok(name + " есть");
+      else fail(name + " есть", "не найден");
+    }
     const hasMatch = tools.some((t) => t.name === "match_line");
     if (hasMatch) ok("match_line есть", "сопоставление, но не назначение");
     else fail("match_line есть", "не найден");

@@ -45,6 +45,7 @@ import { getSession } from "@/db/repositories/sessions";
 import { listProposals, funnel } from "@/db/repositories/proposalLog";
 import { processLine } from "@/lib/matcher/hybrid";
 import { searchPrice } from "@/lib/rag/search";
+import { createProposal, proposalStatus, exportProposal } from "./proposals";
 import type { PriceItem } from "@/lib/price/normalize";
 
 /**
@@ -85,7 +86,7 @@ function priceLine(p: PriceItem): string {
  * Почему на каждый запрос новый экземпляр: в stateless-режиме состояние
  * между вызовами не живёт, а держать глобальный сервер с замкнутым на
  * организацию контекстом значит отдать первому же клиенту данные
- * последнего. Дешёвая операция — создаётся объект с шестью замыканиями.
+ * последнего. Дешёвая операция — создаётся объект с замыканиями инструментов.
  */
 export function createMcpServer(ctx: McpContext): McpServer {
   const server = new McpServer({
@@ -108,17 +109,8 @@ export function createMcpServer(ctx: McpContext): McpServer {
       },
     },
     async ({ query, limit }) => {
-      /**
-       * ВАЖНО: `searchPrice` ищет по ВСЕМУ прайсу, без фильтра по
-       * организации — RAG-индекс общий (так он устроен для агента чата).
-       * Для MCP это утечка: клиент одной организации увидел бы позиции
-       * другой.
-       *
-       * Поэтому результат фильтруем по кодам, которые есть в прайсе
-       * организации. Это дороже (нужен `loadPrice`), но иначе инструмент
-       * отдавал бы чужие цены — а цена чужого прайса хуже отсутствия цены.
-       */
-      const hits = await searchPrice(query, { limit: (limit ?? 5) * 3, minSimilarity: 0.5 });
+      // Семантический поиск ограничен организацией уже в SQL.
+      const hits = await searchPrice(query, { limit: (limit ?? 5) * 3, minSimilarity: 0.5, orgId: ctx.orgId });
       const own = await loadPrice(ctx.orgId);
       const ownIds = new Set(own.map((p) => p.id));
 
@@ -195,7 +187,7 @@ export function createMcpServer(ctx: McpContext): McpServer {
          * разных исполнений. RAG добавляет смысловую близость и поднимает
          * наверх то, что клиент, скорее всего, имел в виду.
          */
-        const hits = await searchPrice(line, { limit: 15, minSimilarity: 0.45 });
+        const hits = await searchPrice(line, { limit: 15, minSimilarity: 0.45, orgId: ctx.orgId });
         const ownIds = new Set(price.map((p) => p.id));
         const candidates = hits.filter((h) => ownIds.has(h.code)).slice(0, 5);
 
@@ -355,13 +347,8 @@ export function createMcpServer(ctx: McpContext): McpServer {
       },
     },
     async ({ limit }) => {
-      /**
-       * `listProposals` не принимает orgId — это общий журнал. Для
-       * MCP-сервера фильтруем здесь, чтобы клиент не увидел чужие сделки.
-       * Отдельная функция в репозитории — следующий шаг, когда журнал
-       * станет мультиарендным.
-       */
-      const all = await listProposals(limit ?? 10);
+      // Изоляция журнала выполняется в SQL до LIMIT.
+      const all = await listProposals(limit ?? 10, ctx.orgId);
 
       if (all.length === 0) {
         return { content: [{ type: "text", text: "Журнал пуст: КП ещё не отправляли." }] };
@@ -391,7 +378,7 @@ export function createMcpServer(ctx: McpContext): McpServer {
       inputSchema: {},
     },
     async () => {
-      const rows = await funnel();
+      const rows = await funnel(ctx.orgId);
 
       if (rows.length === 0) {
         return { content: [{ type: "text", text: "Воронка пуста: КП ещё не отправляли." }] };
@@ -406,6 +393,20 @@ export function createMcpServer(ctx: McpContext): McpServer {
     },
   );
 
+  server.registerTool("create_proposal",{
+    title:"Создать КП из сметы",
+    description:"Создаёт КП из текста сметы: одна позиция с количеством на строку. Цены выбирает сервер из прайса организации. Для больших смет возвращает ID фонового расчёта; проверяй его через get_proposal_status с интервалом не менее 5 секунд. Не добавляй цены из переписки. В демо — до 20 позиций без LLM. Для личной организации повторяй request_id при сетевом повторе.",
+    inputSchema:{text:z.string().min(1).max(100000),name:z.string().trim().min(1).max(160).default("Смета из MCP"),request_id:z.string().uuid().optional(),locale:z.enum(["ru","en"]).default("ru")},
+    annotations:{readOnlyHint:false,destructiveHint:false,idempotentHint:false,openWorldHint:false}
+  },args=>createProposal(ctx.orgId,args));
+  server.registerTool("get_proposal_status",{
+    title:"Проверить расчёт КП",description:"Возвращает состояние, прогресс и итоговые показатели расчёта. Не опрашивай чаще раза в 5 секунд.",
+    inputSchema:{proposalId:z.string().uuid()},annotations:{readOnlyHint:true,openWorldHint:false}
+  },({proposalId})=>proposalStatus(ctx.orgId,proposalId));
+  server.registerTool("export_docx",{
+    title:"Скачать КП в DOCX",description:"Готовит ссылку на DOCX готового КП. Ссылка действует 5 минут, не требует входа в браузере и открывает только один документ. Не публикуй её в открытом доступе.",
+    inputSchema:{proposalId:z.string().uuid(),locale:z.enum(["ru","en"]).default("ru")},annotations:{readOnlyHint:true,openWorldHint:false}
+  },({proposalId,locale})=>exportProposal(ctx.orgId,proposalId,locale));
   return server;
 }
 
@@ -486,7 +487,8 @@ export function resolveOrgFromToken(request: Request): string | null {
      * важнее: в безопасности мелочей не бывает.
      */
     if (timingSafeEqual(token, value)) {
-      return key.slice("MCP_TOKEN_".length).toLowerCase();
+      const suffix = key.slice("MCP_TOKEN_".length);
+      return process.env["MCP_ORG_ID_" + suffix] || suffix.toLowerCase();
     }
   }
 

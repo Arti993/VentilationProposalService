@@ -116,7 +116,7 @@ export async function logProposal(input: {
 }
 
 /** Последние записи журнала — для страницы менеджера и отчётов. */
-export async function listProposals(limit = 50): Promise<ProposalLogEntry[]> {
+export async function listProposals(limit = 50, orgId?: string): Promise<ProposalLogEntry[]> {
   const safe = Math.min(Math.max(limit, 1), 200);
   const rows = await withRetry(
     async (sql) =>
@@ -124,6 +124,7 @@ export async function listProposals(limit = 50): Promise<ProposalLogEntry[]> {
         select id, estimate_id, name, total_sum, priced_count, total_count,
                stage, reminders_sent, next_reminder_at, created_at, updated_at
           from proposal_log
+         where (${orgId ?? null}::text is null or exists(select 1 from estimates e where e.id=proposal_log.estimate_id and e.org_id=${orgId ?? null}))
          order by created_at desc
          limit ${safe}
       `,
@@ -220,12 +221,13 @@ export interface FunnelRow {
   sum: number;
 }
 
-export async function funnel(): Promise<FunnelRow[]> {
+export async function funnel(orgId?: string): Promise<FunnelRow[]> {
   const rows = await withRetry(
     async (sql) =>
       sql<{ stage: string; n: number; total: string }[]>`
         select stage, count(*)::int as n, coalesce(sum(total_sum), 0)::text as total
           from proposal_log
+         where (${orgId ?? null}::text is null or exists(select 1 from estimates e where e.id=proposal_log.estimate_id and e.org_id=${orgId ?? null}))
          group by stage
       `,
     { label: "воронка" },
