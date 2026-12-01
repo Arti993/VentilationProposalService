@@ -71,6 +71,8 @@ function envInt(name: string, fallback: number): number {
 export const LIMITS = {
   /** Вопросов агенту в час с одного адреса */
   chatPerHour: () => envInt("LIMIT_CHAT_PER_HOUR", 30),
+  /** Голосовых записей в час; отдельные ключи IP и пользователя. */
+  voicePerHour: () => envInt("LIMIT_VOICE_PER_HOUR", 12),
   /** Загрузок смет в час с одного адреса */
   uploadsPerHour: () => envInt("LIMIT_UPLOADS_PER_HOUR", 20),
   /** Токенов LLM в сутки с одного адреса */
@@ -181,7 +183,7 @@ async function read(
 
 interface ConsumeOptions {
   /** Что вызывают: определяет лимит частоты */
-  action: "chat" | "upload";
+  action: "chat" | "upload" | "voice";
   scope?: UsageScope;
   key: string;
   /** Тратить ли запрос из часового лимита. Квота токенов проверяется всегда. */
@@ -209,7 +211,11 @@ export async function consume(opts: ConsumeOptions): Promise<LimitDecision> {
   const dayAt = dayStart(now);
 
   const perHour =
-    opts.action === "chat" ? LIMITS.chatPerHour() : LIMITS.uploadsPerHour();
+    opts.action === "chat"
+      ? LIMITS.chatPerHour()
+      : opts.action === "voice"
+        ? LIMITS.voicePerHour()
+        : LIMITS.uploadsPerHour();
 
   const headersBase: Record<string, string> = {
     "X-RateLimit-Limit": String(perHour),
@@ -268,6 +274,11 @@ export async function consume(opts: ConsumeOptions): Promise<LimitDecision> {
     if (opts.countRequest !== false) {
       const used = await bump(scope, opts.key, windowAt, "requests", 1);
       remaining = Math.max(0, perHour - used);
+      // Проверка результата атомарного increment закрывает гонку платных записей.
+      if (opts.action === "voice" && used > perHour) {
+        return { allowed: false, remaining: 0, resetAt, status: 429,
+          headers: { ...headersBase, "X-RateLimit-Remaining": "0" } };
+      }
     }
 
     return {
