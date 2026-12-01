@@ -1,3 +1,4 @@
+import { recordHeartbeat } from "@/lib/automation/heartbeat";
 import { withLocalizedResponse } from "@shared/i18n/api";
 /**
  * Эндпоинт для внешних автоматизаций (n8n): отдаёт КП за период.
@@ -24,7 +25,7 @@ import { withLocalizedResponse } from "@shared/i18n/api";
  *
  * Повторное чтение возможно явно — через ?include=all, для отладки.
  */
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { withRetry } from "@/db/connection";
 import { logProposal } from "@/db/repositories/proposalLog";
 
@@ -169,6 +170,7 @@ interface ProposalRow {
       }
     }
 
+    if (onlyNew) after(() => recordHeartbeat("notifications"));
     return NextResponse.json(
       { ok: true, count: proposals.length, proposals },
       { headers: { "Cache-Control": "no-store" } },

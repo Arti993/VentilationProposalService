@@ -525,3 +525,16 @@ export const estimateJobs = pgTable("estimate_jobs", {
   uniqueIndex("estimate_jobs_org_id_request_id_key").on(t.orgId, t.requestId),
   index("estimate_jobs_org_created_idx").on(t.orgId, t.createdAt.desc()),
 ]);
+
+export const automationHeartbeats = pgTable("automation_heartbeats", {
+ source: text("source").primaryKey(),
+ monitoredSince: timestamp("monitored_since", {withTimezone:true}).notNull().defaultNow(),
+ lastSeenAt: timestamp("last_seen_at", {withTimezone:true}),
+});
+export const automationMonitorState = pgTable("automation_monitor_state", {
+ id: boolean("id").primaryKey().default(true),
+ notifiedStatus: text("notified_status").notNull().default("healthy"),
+ leaseToken: uuid("lease_token"),
+ leaseUntil: timestamp("lease_until", {withTimezone:true}),
+ pendingStatus: text("pending_status"),
+});
