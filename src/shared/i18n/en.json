@@ -803,11 +803,11 @@
   "Завершить запись": "Finish recording",
   "Надиктовать вопрос": "Dictate a question",
   "Голосовой ввод недоступен в этом браузере": "Voice input is not supported in this browser",
-  "Аудио отправляется в Polza.ai для расшифровки. Текст можно проверить перед отправкой.": "Audio is sent to Polza.ai for transcription. You can review the text before sending.",
   "Говорите…": "Listening…",
   "Распознаём речь…": "Transcribing…",
   "Подготовка записи…": "Preparing to record…",
   "Отменить голосовой ввод": "Cancel voice input",
-  "До 1 минуты. Аудио отправляется в Polza.ai для расшифровки.": "Up to 1 minute. Audio is sent to Polza.ai for transcription.",
-  "Сократите вопрос до 2000 символов.": "Shorten your question to 2,000 characters."
+  "Сократите вопрос до 2000 символов.": "Shorten your question to 2,000 characters.",
+  "После распознавания вопрос отправится ассистенту автоматически.": "Your question will be sent to the assistant automatically after transcription.",
+  "До 1 минуты. После распознавания вопрос отправится автоматически.": "Up to 1 minute. Your question will be sent automatically after transcription."
 }

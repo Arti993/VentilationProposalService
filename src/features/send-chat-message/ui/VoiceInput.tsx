@@ -91,7 +91,7 @@ export function VoiceInput({
       <span id={descriptionId} className="sr-only">
         {t(
           supported
-            ? "Аудио отправляется в Polza.ai для расшифровки. Текст можно проверить перед отправкой."
+            ? "После распознавания вопрос отправится ассистенту автоматически."
             : "Голосовой ввод недоступен в этом браузере",
         )}
       </span>
@@ -123,7 +123,7 @@ export function VoiceInput({
             </button>
           </div>
           <p className="mt-2 text-xs leading-relaxed text-slate-500">
-            {t("До 1 минуты. Аудио отправляется в Polza.ai для расшифровки.")}
+            {t("До 1 минуты. После распознавания вопрос отправится автоматически.")}
           </p>
         </div>
       )}

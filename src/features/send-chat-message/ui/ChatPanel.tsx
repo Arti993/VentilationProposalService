@@ -101,9 +101,9 @@ export function ChatPanel({
   }, [messages, busy, steps]);
 
   const send = useCallback(
-    async (question: string) => {
+    async (question: string, fromVoice = false) => {
       const q = question.trim();
-      if (!q || q.length > 2000 || sendingRef.current || voiceBusy) return;
+      if (!q || q.length > 2000 || sendingRef.current || (voiceBusy && !fromVoice)) return;
       sendingRef.current = true;
       conversationRef.current ??= crypto.randomUUID();
 
@@ -325,7 +325,16 @@ export function ChatPanel({
           className="field min-w-0 flex-1 resize-none !rounded-xl !py-2.5 !text-sm"
           aria-label={$t("Вопрос ассистенту")}
         />
-        <VoiceInput disabled={busy} onBusy={setVoiceBusy} onError={setError} onText={text => setInput(previous => previous.trim() ? previous.trimEnd() + " " + text : text)} />
+        <VoiceInput disabled={busy} onBusy={setVoiceBusy} onError={setError} onText={text => {
+          const question = [input.trim(), text.trim()].filter(Boolean).join(" ");
+          if (question.length > 2000) {
+            setInput(question);
+            setError("Сократите вопрос до 2000 символов.");
+            return;
+          }
+          // Результат приходит до сброса voiceBusy; остальные отправки остаются заблокированы.
+          void send(question, true);
+        }} />
         <button
           type="submit"
           className="btn-primary !px-3 !py-2.5"
