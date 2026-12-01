@@ -75,3 +75,6 @@ src/app/.well-known/workflow/
 # Скриншоты и профиль headless Chrome для проверок вёрстки
 .shots/
 /.swc
+
+# Bundled Neon monitor (rebuild from source)
+scripts/n8n/runner/dist/
