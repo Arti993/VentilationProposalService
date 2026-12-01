@@ -45,6 +45,8 @@ try{
  assert(sent.length===2,"Expected one outage and one recovery");
  await sql`delete from automation_heartbeats where source='reminders'`;
  assert((await store.claim(randomUUID()))?.status==='down',"Deleted heartbeat silently healthy");
+ await sql`delete from automation_monitor_state`;
+ let missingState=false;try{await store.claim(randomUUID());}catch{missingState=true;}assert(missingState,"Missing monitor state was silently accepted");
  console.log("PASS: grace, successful heartbeats, isolated role, concurrent claims, stale lease, delivery retry, no duplicates, recovery and missing source");
 }finally{
  await sql.query(`REVOKE ALL ON FUNCTION claim_automation_alert(uuid),ack_automation_alert(uuid),release_automation_alert(uuid) FROM "${role}"`);
@@ -52,6 +54,7 @@ try{
  await sql.query(`DROP ROLE "${role}"`);
  await sql`insert into automation_heartbeats(source) values ('reminders') on conflict do nothing`;
  await sql`update automation_heartbeats set monitored_since=now(),last_seen_at=null`;
+ await sql`insert into automation_monitor_state(id) values (true) on conflict do nothing`;
  await sql`update automation_monitor_state set notified_status='healthy',lease_token=null,lease_until=null,pending_status=null`;
  console.log("Temporary test role removed; test monitoring state reset");
 }

@@ -16,7 +16,9 @@ CREATE OR REPLACE FUNCTION claim_automation_alert(p_token uuid)
 RETURNS TABLE(status text, missing text[]) LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public AS $$
 DECLARE v_missing text[]; v_status text;
 BEGIN
+ IF p_token IS NULL THEN RAISE EXCEPTION 'MONITOR_TOKEN_REQUIRED'; END IF;
  PERFORM 1 FROM public.automation_monitor_state WHERE id=true FOR UPDATE;
+ IF NOT FOUND THEN RAISE EXCEPTION 'MONITOR_STATE_MISSING'; END IF;
  SELECT array_agg(expected.source ORDER BY expected.source) INTO v_missing FROM (VALUES ('notifications'),('reminders')) AS expected(source)
  LEFT JOIN public.automation_heartbeats h ON h.source=expected.source
  WHERE h.source IS NULL OR COALESCE(h.last_seen_at,h.monitored_since) < now() - CASE expected.source WHEN 'notifications' THEN interval '45 minutes' ELSE interval '90 minutes' END;
