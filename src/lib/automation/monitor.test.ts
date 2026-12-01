@@ -1,0 +1,8 @@
+import {expect,it,vi} from "vitest";
+import {checkAutomation,alertText,type MonitorStore} from "./monitor";
+function store(alert:any=null):MonitorStore{return {claim:vi.fn(async()=>alert),acknowledge:vi.fn(async()=>true),release:vi.fn(async()=>{})};}
+it("does not send for an unchanged state or another checker lease",async()=>{const s=store();const send=vi.fn();expect(await checkAutomation(s,send)).toBe("unchanged");expect(send).not.toHaveBeenCalled();expect(s.acknowledge).not.toHaveBeenCalled();});
+it("acknowledges only after Telegram accepts the alert",async()=>{const s=store({status:"down",missing:["notifications"]});let sent=false;const send=vi.fn(async()=>{expect(s.acknowledge).not.toHaveBeenCalled();sent=true;});expect(await checkAutomation(s,send)).toBe("down");expect(sent).toBe(true);expect(s.acknowledge).toHaveBeenCalledWith((s.claim as any).mock.calls[0][0]);expect(s.release).not.toHaveBeenCalled();});
+it("releases a failed delivery for a later retry",async()=>{const s=store({status:"down",missing:[]});await expect(checkAutomation(s,async()=>{throw new Error("offline");})).rejects.toThrow();expect(s.release).toHaveBeenCalled();expect(s.acknowledge).not.toHaveBeenCalled();});
+it("reports lost leases instead of claiming delivery was saved",async()=>{const s=store({status:"healthy",missing:[]});s.acknowledge=async()=>false;await expect(checkAutomation(s,async()=>{})).rejects.toThrow("lease");expect(s.release).toHaveBeenCalled();});
+it("formats recovery and outage without customer data",()=>{expect(alertText({status:"healthy",missing:[]})).toContain("снова работают");expect(alertText({status:"down",missing:["reminders"]})).toContain("Напоминания по КП");});

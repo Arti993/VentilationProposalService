@@ -1,3 +1,4 @@
+import { recordHeartbeat } from "@/lib/automation/heartbeat";
 import { withLocalizedResponse } from "@shared/i18n/api";
 /**
  * Журнал отправленных КП — замена таблицы в Google Sheets.
@@ -17,7 +18,7 @@ import { withLocalizedResponse } from "@shared/i18n/api";
  * Где Google Sheets действительно уместен — когда таблицу заполняют
  * люди, не имеющие доступа к базе. У нас такой задачи нет.
  */
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import {
   listProposals,
   takeDueReminders,
@@ -70,6 +71,7 @@ function unauthorized(): Response {
     // Режим напоминаний: забирает и сдвигает срок одной операцией
     if (url.searchParams.get("due") === "1") {
       const due = await takeDueReminders(Number(url.searchParams.get("limit") ?? 20));
+      after(() => recordHeartbeat("reminders"));
       return NextResponse.json(
         { ok: true, count: due.length, reminders: due },
         { headers: { "Cache-Control": "no-store" } },

@@ -1,0 +1,8 @@
+{
+  "name": "kp-n8n-monitor",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@neondatabase/serverless": "1.2.2"
+  }
+}
