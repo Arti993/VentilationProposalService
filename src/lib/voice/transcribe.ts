@@ -1,8 +1,11 @@
+import { postAudio } from "./http.ts";
 export type TranscriptionFailure = "configuration" | "network" | "timeout" | "provider" | "response";
 export class TranscriptionError extends Error {
-  constructor(public readonly reason: TranscriptionFailure, public readonly status?: number) {
+  readonly reason: TranscriptionFailure;
+  readonly status?: number;
+  constructor(reason: TranscriptionFailure, status?: number) {
     super("Не удалось распознать речь. Попробуйте ещё раз.");
-    this.name = "TranscriptionError";
+    this.name = "TranscriptionError"; this.reason=reason; this.status=status;
   }
 }
 const ATTEMPT_TIMEOUT = 20000;
@@ -21,19 +24,17 @@ export async function transcribe(bytes: Uint8Array, signal: AbortSignal): Promis
     const timeout = AbortSignal.timeout(ATTEMPT_TIMEOUT);
     const started = Date.now();
     try {
-      const response = await fetch(endpoint, {
-        method:"POST",
+      const response = await postAudio(endpoint, {
         headers:{Authorization:`Bearer ${key}`, "Content-Type":multipart.headers.get("content-type")!, "Content-Length":String(body.byteLength)},
         body:new Uint8Array(body),
         signal:AbortSignal.any([signal,timeout]),
-        cache:"no-store",
       });
       if (!response.ok) {
         await response.body?.cancel();
         throw new TranscriptionError("provider",response.status);
       }
       let data:unknown;
-      try {data=await response.json();}catch {throw new TranscriptionError("response");}
+      try {data=await response.json();}catch (error) {if(timeout.aborted)throw new TranscriptionError("timeout");if(error instanceof SyntaxError)throw new TranscriptionError("response");throw error;}
       if(typeof data!=="object"||data===null||!("text" in data)||typeof data.text!=="string")throw new TranscriptionError("response");
       return data.text.trim();
     }catch(error) {

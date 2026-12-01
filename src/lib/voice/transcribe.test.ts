@@ -1,4 +1,5 @@
 import {afterEach,beforeEach,describe,expect,it,vi} from "vitest";
+vi.mock("./http.ts",()=>({postAudio:(url:string,options:RequestInit)=>fetch(url,options)}));
 import {transcribe,TranscriptionError} from "./transcribe";
 const bytes=new Uint8Array([0,1,2,255]);
 beforeEach(()=>{vi.stubEnv("POLZA_API_KEY","synthetic-test-secret");vi.stubEnv("POLZA_BASE_URL","https://provider.test/v1");vi.stubEnv("STT_MODEL","");});
