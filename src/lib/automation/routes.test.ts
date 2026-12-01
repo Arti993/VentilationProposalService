@@ -1,0 +1,15 @@
+import {beforeEach,expect,it,vi} from "vitest";
+const m=vi.hoisted(()=>({heartbeat:vi.fn(async()=>{}),query:vi.fn(async()=>[]),due:vi.fn(async()=>[])}));
+vi.mock("./heartbeat",()=>({recordHeartbeat:m.heartbeat}));
+vi.mock("@/db/connection",()=>({withRetry:m.query}));
+vi.mock("@/db/repositories/proposalLog",()=>({logProposal:vi.fn(),takeDueReminders:m.due,listProposals:async()=>[],funnel:async()=>[],setStage:vi.fn()}));
+vi.mock("next/server",async original=>({...await original<any>(),after:(fn:()=>void)=>fn()}));
+import {GET as recent} from "../../app/api/proposals/recent/route";
+import {GET as log} from "../../app/api/proposals/log/route";
+beforeEach(()=>{vi.clearAllMocks();vi.stubEnv("AUTOMATION_API_KEY","test-secret");m.query.mockResolvedValue([]);});
+const request=(path:string,authorized=true)=>new Request("https://example.test"+path,{headers:authorized?{authorization:"Bearer test-secret"}:{}});
+it("does not accept an unauthenticated heartbeat",async()=>{expect((await recent(request("/api/proposals/recent",false))).status).toBe(401);expect(m.heartbeat).not.toHaveBeenCalled();});
+it("observes successful empty notification polls",async()=>{expect((await recent(request("/api/proposals/recent"))).status).toBe(200);expect(m.heartbeat).toHaveBeenCalledWith("notifications");});
+it("does not treat manual notification reads as scheduled work",async()=>{await recent(request("/api/proposals/recent?include=all"));expect(m.heartbeat).not.toHaveBeenCalled();});
+it("observes reminder polling but not a manual journal view",async()=>{await log(request("/api/proposals/log"));expect(m.heartbeat).not.toHaveBeenCalled();await log(request("/api/proposals/log?due=1"));expect(m.heartbeat).toHaveBeenCalledWith("reminders");});
+it("does not report a failed business query as success",async()=>{m.query.mockRejectedValueOnce(new Error("unavailable"));expect((await recent(request("/api/proposals/recent"))).status).toBe(500);expect(m.heartbeat).not.toHaveBeenCalled();});
