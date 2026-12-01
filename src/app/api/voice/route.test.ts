@@ -9,7 +9,7 @@ vi.mock("@/lib/limits/usage", () => ({
   clientKey: () => "test-ip",
   consume: m.consume,
 }));
-vi.mock("@/lib/voice/transcribe", () => ({ transcribe: m.transcribe }));
+vi.mock("@/lib/voice/transcribe", async (original) => ({...await original<typeof import("@/lib/voice/transcribe")>(), transcribe: m.transcribe }));
 import { POST } from "./route";
 import { encodeVoice, VOICE_BYTES } from "@shared/lib/voice";
 const audio = () => encodeVoice(new Float32Array(16000).fill(0.1));
