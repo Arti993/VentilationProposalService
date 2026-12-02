@@ -177,7 +177,7 @@ async function StatusMetrics() {
               <StatCard
                 value={formatPercent(metrics.pricedShare)}
                 label="позиций получили цену"
-                hint="Из всех, что прошли через сервис"
+                hint="Доля позиций с рассчитанной стоимостью"
                 accent
               />
               <StatCard
@@ -187,8 +187,8 @@ async function StatusMetrics() {
               />
               <StatCard
                 value={formatMs(metrics.medianMs)}
-                label="медиана обработки сметы"
-                hint="От загрузки файла до результата расчёта"
+                label="типичное время обработки"
+                hint="В половине случаев обработка занимает не больше этого времени"
               />
             </div>
 
@@ -212,7 +212,7 @@ async function StatusMetrics() {
               />
               <StatCard
                 value={formatNumberRu(metrics.positionsTotal, $t.locale)}
-                label="позиций разобрано"
+                label="позиций обработано"
                 hint="Каждая строка сверена с прайсом"
               />
               <StatCard
@@ -291,7 +291,7 @@ export default async function StatusPage(props: { params: Promise<{ locale: stri
             {$t("Статистика сервиса")}</h1>
         </div>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
-          {$t("Общая статистика обработки смет. Данные об отдельных клиентах, оборудовании и стоимости заказов не публикуются.")}</p>
+          {$t("Показатели обработки смет и сопоставления с прайсами. Сведения о клиентах и их заказах конфиденциальны.")}</p>
 
         <Suspense fallback={<MetricsSkeleton />}>
           <StatusMetrics />

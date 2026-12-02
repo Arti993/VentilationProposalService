@@ -24,7 +24,7 @@ export function ProcessingEstimates({ onSettled }: { onSettled: () => void }) {
       try {
         const response = await fetch("/api/estimate-jobs", { signal: controller.signal, cache: "no-store" });
         const data = await response.json();
-        if (!response.ok || !data.ok) throw new Error(data.error || "Не удалось загрузить текущие обработки.");
+        if (!response.ok || !data.ok) throw new Error(data.error || "Не удалось загрузить список обрабатываемых смет.");
         const next = data.jobs as EstimateJobSummary[];
         if (controller.signal.aborted) return;
         const active = next.filter(job => ["queued", "processing"].includes(job.status));
@@ -34,7 +34,7 @@ export function ProcessingEstimates({ onSettled }: { onSettled: () => void }) {
         delay = active.length ? 4000 : 15000;
       } catch (e) {
         if (controller.signal.aborted) return;
-        setError(requestErrorMessage(e, "Не удалось загрузить текущие обработки."));
+        setError(requestErrorMessage(e, "Не удалось загрузить список обрабатываемых смет."));
       }
       if (!controller.signal.aborted) timer = setTimeout(() => void poll(), delay);
     }
@@ -49,7 +49,7 @@ export function ProcessingEstimates({ onSettled }: { onSettled: () => void }) {
     finally { setRetrying(null); }
   }
   if (!jobs.length && !error) return null;
-  return <section className="space-y-3" aria-label={$t("Текущие обработки")}>
+  return <section className="space-y-3" aria-label={$t("Сметы в обработке")}>
     {error && <p role="alert" className="text-sm text-bad">{$t(error)}</p>}
     {jobs.map(job => <article key={job.id} className="rounded-2xl border border-accent-100 bg-accent-50/40 p-5">
       <div className="flex items-start gap-2">

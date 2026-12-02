@@ -16,12 +16,12 @@ async function handlePOST(req: Request) {
   const actor = await getActor();
   if (!actor)
     return error(
-      "Для голосового ввода войдите в аккаунт или откройте демонстрационную смету.",
+      "Для голосового ввода войдите в аккаунт или начните расчёт без регистрации.",
       401,
     );
   if (req.headers.get("content-type")?.split(";")[0] !== "audio/wav")
     return error(
-      "Не удалось прочитать запись. Попробуйте записать вопрос ещё раз.",
+      "Не удалось обработать запись. Повторите голосовой ввод.",
       415,
     );
   if (Number(req.headers.get("content-length")) > VOICE_BYTES)

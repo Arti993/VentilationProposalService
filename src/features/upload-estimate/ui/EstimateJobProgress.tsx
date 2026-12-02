@@ -23,7 +23,7 @@ export function EstimateJobProgress({ job, busy, onRetry, onForget }: {
     {!failed && <>
       <div role="progressbar" aria-label={$t("Обработано позиций")} aria-valuemin={0} aria-valuemax={job.total || 1} aria-valuenow={job.processed}
         className="h-1.5 overflow-hidden rounded-full bg-slate-100"><div style={{ width: `${progress}%` }} className="h-full rounded-full bg-accent-600 transition-[width]" /></div>
-      <p className="text-xs text-slate-500" role="status">{$t(job.total ? `Обработано ${job.processed} из ${job.total} позиций` : "Получаем состояние обработки…")}</p>
+      <p className="text-xs text-slate-500" role="status">{$t(job.total ? `Обработано ${job.processed} из ${job.total} позиций` : "Подготавливаем смету…")}</p>
     </>}
     <p className="text-sm leading-relaxed text-slate-500">{$t(failed ? job.error : "Можно закрыть эту страницу. Готовый отчёт появится в истории смет.")}</p>
     <div className="flex flex-wrap gap-2">

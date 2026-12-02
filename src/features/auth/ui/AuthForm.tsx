@@ -76,7 +76,7 @@ export function AuthForm({ initialMode = "signin" }: { initialMode?: Mode }) {
       return "Аккаунт создан. Войдите с тем же паролем.";
     }
     if (lower.includes("already exists") || lower.includes("уже существует")) {
-      return "Аккаунт с этой почтой уже существует. Войдите в него.";
+      return "Этот адрес уже зарегистрирован. Войдите в аккаунт.";
     }
     if (lower.includes("invalid password") || lower.includes("неверный пароль")) {
       return "Неверный пароль. Попробуйте ещё раз.";
@@ -115,7 +115,7 @@ export function AuthForm({ initialMode = "signin" }: { initialMode?: Mode }) {
      * второе поле существует только здесь.
      */
     if (mode === "signup" && password !== passwordConfirm) {
-      setError("Пароли не совпадают. Введите одинаковый пароль в обоих полях.");
+      setError("Пароли не совпадают. Проверьте повторный ввод.");
       return;
     }
 
@@ -173,8 +173,8 @@ export function AuthForm({ initialMode = "signin" }: { initialMode?: Mode }) {
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-slate-600">
           {$t(mode === "signin"
-            ? "Войдите, чтобы работать со своими сметами и прайсом."
-            : "Создайте аккаунт для загрузки прайса поставщика и работы со сметами.")}
+            ? "Войдите в личный кабинет."
+            : "Сохраняйте сметы и рассчитывайте предложения по своему прайсу.")}
         </p>
 
         <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
@@ -189,7 +189,7 @@ export function AuthForm({ initialMode = "signin" }: { initialMode?: Mode }) {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 className="mt-1.5 block w-full rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 placeholder:text-slate-400 focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-100"
-                placeholder={$t("Как к вам обращаться")}
+                placeholder={$t("Имя")}
               />
             </div>
           )}
@@ -323,14 +323,14 @@ export function AuthForm({ initialMode = "signin" }: { initialMode?: Mode }) {
 
       <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-5">
         <p className="text-sm leading-relaxed text-slate-600">
-          {$t("Демонстрационный расчёт доступен без регистрации.")}</p>
+          {$t("Попробуйте расчёт без регистрации.")}</p>
         <button
           type="button"
           onClick={tryAnonymous}
           disabled={busy}
           className="mt-3 inline-flex w-full items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 transition hover:bg-slate-100 disabled:opacity-60"
         >
-          {$t("Открыть демо")}</button>
+          {$t("Попробовать без регистрации")}</button>
       </div>
     </div>
   );

@@ -92,8 +92,8 @@ export function EstimateHistoryList() {
       {busy && <div role="status" className="flex items-center justify-center gap-2 py-8 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin" aria-hidden />{$t("Загружаем сметы…")}</div>}
       {!busy && !error && items.length === 0 && <div className="rounded-2xl border border-dashed border-slate-300 py-14 text-center">
         <FileText className="mx-auto h-8 w-8 text-slate-300" aria-hidden />
-        <h2 className="mt-3 font-medium text-slate-900">{$t(query.q ? "Сметы не найдены" : "Здесь появятся проверенные сметы")}</h2>
-        <p className="mt-2 px-4 text-sm text-slate-500">{$t(query.q ? "Попробуйте изменить название в поиске." : "Загрузите смету, чтобы проверить её и сохранить результат.")}</p>
+        <h2 className="mt-3 font-medium text-slate-900">{$t(query.q ? "Сметы не найдены" : "У вас ещё нет сохранённых смет")}</h2>
+        <p className="mt-2 px-4 text-sm text-slate-500">{$t(query.q ? "Попробуйте изменить название в поиске." : "Загрузите первую смету — расчёт и отчёт сохранятся в истории.")}</p>
         {!query.q && <Link prefetch={true} href="/app" className="btn-primary mt-5 text-sm">{$t("Загрузить смету")}</Link>}
       </div>}
     </div>

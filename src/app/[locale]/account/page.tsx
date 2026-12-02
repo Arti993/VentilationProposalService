@@ -22,7 +22,7 @@ export const dynamic = "force-dynamic";
 
 const pageMetadata = {
   title: "Аккаунт",
-  description: "Имя, аватар и загруженный прайс организации.",
+  description: "Управление профилем, языком и прайс-листом.",
 };
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   return localizedMetadata(pageMetadata, asLocale((await params).locale));

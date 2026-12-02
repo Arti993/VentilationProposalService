@@ -52,7 +52,7 @@ export function validateVoice(bytes: Uint8Array): void {
     (bytes.length - 44) % 2 !== 0
   )
     throw new Error(
-      "Не удалось прочитать запись. Попробуйте записать вопрос ещё раз.",
+      "Не удалось обработать запись. Повторите голосовой ввод.",
     );
   let audible = false;
   for (let i = 44; i < bytes.length; i += 2) {

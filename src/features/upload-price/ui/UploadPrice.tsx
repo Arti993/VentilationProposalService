@@ -58,11 +58,6 @@ type Phase =
   | { kind: "done"; result: PriceUploadResult & { ok: true } }
   | { kind: "failed"; result: PriceUploadResult & { ok: false } };
 
-/** Читает перенос строки в заголовке для показа человеку. */
-function columnLabel(index: number | null): string {
-  if (index === null) return "не найдена";
-  return `${index + 1}-я колонка`;
-}
 
 export function UploadPrice({ onUploaded, variant = "card", hasOwnPrice = true, onBusy }: Props) {
   const $t = useT();
@@ -122,12 +117,12 @@ export function UploadPrice({ onUploaded, variant = "card", hasOwnPrice = true, 
         </div>
         <div className="min-w-0">
           <h2 className="text-base font-semibold text-slate-900">
-            {$t(isNotice ? "Используется демонстрационный прайс" : "Свой прайс")}
+            {$t(isNotice ? "Используется пример прайса" : "Свой прайс")}
           </h2>
           <p className="mt-1 text-sm leading-relaxed text-slate-700">
             {$t(isNotice ? (
               <>
-                {$t("Цены приведены для ознакомления. Загрузите прайс поставщика для расчёта коммерческих предложений.")}</>
+                {$t("Расчёт выполнен по примеру прайса. Загрузите прайс поставщика, чтобы использовать ваши цены.")}</>
             ) : (
               <>
                 {$t("Выберите файл Excel или CSV с колонками «Наименование» и «Цена».")}</>
@@ -207,22 +202,9 @@ export function UploadPrice({ onUploaded, variant = "card", hasOwnPrice = true, 
                 ? `Прайс загружен: ${phase.result.inserted} позиций`
                 : `Прайс заменён: ${phase.result.inserted} позиций`)}
             </p>
-            <ul className="mt-2 space-y-1 text-sm text-slate-700">
-              <li>
-                {$t("Распознаны размеры: ")}{$t(phase.result.quality.withDims)} {$t(" из")}{$t(" ")}
-                {$t(phase.result.quality.total)}
-              </li>
-              {/* Пропущенные строки показываем: это не ошибка, но человек
-                  должен знать, что часть прайса не попала */}
-              {phase.result.skipped > 0 && (
-                <li>{$t("Пропущено строк без названия или цены: ")}{$t(phase.result.skipped)}</li>
-              )}
-              <li>
-                {$t("Цена: ")}{$t(columnLabel(phase.result.columns.price))}
-                {$t(" · ")}
-                {$t("Наименование: ")}{$t(columnLabel(phase.result.columns.name))}
-              </li>
-            </ul>
+            {phase.result.skipped > 0 && (
+              <p className="mt-2 text-sm text-slate-700">{$t("Пропущено строк без названия или цены: ")}{$t(phase.result.skipped)}</p>
+            )}
             {phase.result.warning && (
               <p className="mt-2 text-sm text-amber-800">{$t(phase.result.warning)}</p>
             )}
