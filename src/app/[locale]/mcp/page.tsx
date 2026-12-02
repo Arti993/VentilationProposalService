@@ -52,7 +52,7 @@ const TOOLS = [
   },
   {
     name: "explain_position",
-    what: "Объясняет, почему строка КП получила такой статус",
+    what: "Объясняет результат расчёта выбранной позиции",
     example: "«почему № 14 без цены?»",
   },
   {
@@ -122,10 +122,10 @@ export default async function McpPage(props: { params: Promise<{ locale: string 
         <div className="flex items-center gap-2.5">
           <Server className="h-5 w-5 text-accent-600" aria-hidden />
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
-            {$t("MCP-сервер")}</h1>
+            {$t("Интеграции с ассистентами")}</h1>
         </div>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
-          {$t("Подключите поиск по прайсу, сопоставление позиций и просмотр КП к клиенту с поддержкой MCP — например, Claude, ChatGPT или Cursor.")}</p>
+          {$t("Создавайте коммерческие предложения и работайте с прайсом из Claude, ChatGPT или другого приложения с поддержкой MCP.")}</p>
 
         {/* ── Главный принцип ─────────────────────────────── */}
         <div className="mt-6 flex gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3.5">
@@ -143,14 +143,14 @@ export default async function McpPage(props: { params: Promise<{ locale: string 
           <ol className="mt-4 space-y-5">
             <li>
               <p className="text-sm font-medium text-slate-800">
-                {$t("1. Подготовьте токен доступа")}</p>
+                {$t("1. Укажите ключ доступа")}</p>
               <p className="mt-1 text-sm leading-relaxed text-slate-600">
-                {$t("Для подключения необходим токен вашей организации. Он предоставляет доступ к её прайсу и коммерческим предложениям.")}</p>
+                {$t("Используйте ключ доступа вашей организации. Подключённому приложению будут доступны её прайс и коммерческие предложения.")}</p>
             </li>
 
             <li>
               <p className="text-sm font-medium text-slate-800">
-                {$t("2. Добавьте сервер в конфигурацию")}</p>
+                {$t("2. Настройте подключение")}</p>
               <p className="mt-1 text-sm leading-relaxed text-slate-600">
                 Claude Desktop: <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">claude_desktop_config.json</code>.
                 Cursor: <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">.cursor/mcp.json</code>.
@@ -213,20 +213,16 @@ export default async function McpPage(props: { params: Promise<{ locale: string 
           <h2 className="text-lg font-semibold tracking-tight text-slate-900">
             {$t("Параметры подключения")}</h2>
           <dl className="mt-3 space-y-3 text-sm leading-relaxed text-slate-600">
-            <div>
-              <dt className="font-medium text-slate-800">{$t("Спецификация 2026-07-28")}</dt>
-              <dd className="mt-0.5">
-                {$t("Запросы независимы. Инициализация сессии и заголовок Mcp-Session-Id не требуются.")}</dd>
-            </div>
+
             <div>
               <dt className="font-medium text-slate-800">{$t("Транспорт")}</dt>
               <dd className="mt-0.5">
-                {$t("Streamable HTTP. Ответы возвращаются в формате JSON.")}</dd>
+                {$t("Выберите Streamable HTTP в настройках подключения вашего приложения.")}</dd>
             </div>
             <div>
               <dt className="font-medium text-slate-800">{$t("Авторизация")}</dt>
               <dd className="mt-0.5">
-                {$t("Передайте токен организации в заголовке Authorization: Bearer &lt;токен&gt;. OAuth 2.1 не поддерживается.")}</dd>
+                {$t("Подключение выполняется по ключу организации: Authorization: Bearer <ключ доступа>.")}</dd>
             </div>
           </dl>
         </section>

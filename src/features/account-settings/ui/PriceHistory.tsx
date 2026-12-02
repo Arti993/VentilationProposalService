@@ -73,7 +73,7 @@ export function PriceHistory({ revision, onRestored, onBusy, disabled = false }:
     <div className="flex items-start justify-between gap-4 px-5 pb-4 pt-6 sm:px-7">
       <div>
         <h3 className="text-sm font-semibold text-slate-900">{$t("История версий")}</h3>
-        <p className="mt-1.5 max-w-xl text-xs leading-relaxed text-slate-500">{$t("Восстановление применяется к новым сметам. Готовые КП не изменятся.")}</p>
+        <p className="mt-1.5 max-w-xl text-xs leading-relaxed text-slate-500">{$t("Восстановленный прайс будет использоваться в новых расчётах. Готовые предложения сохранят прежние цены.")}</p>
       </div>
       <button type="button" disabled={loading || restoring || disabled} onClick={() => void load(false)} aria-label={$t("Обновить историю")} title={$t("Обновить историю")} className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 disabled:opacity-40"><RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} aria-hidden /></button>
     </div>
@@ -91,8 +91,8 @@ export function PriceHistory({ revision, onRestored, onBusy, disabled = false }:
     {loading && !page && <p role="status" className="flex items-center gap-2 px-5 py-7 text-sm text-slate-500 sm:px-7"><Loader2 className="h-4 w-4 animate-spin" aria-hidden />{$t("Загружаем историю…")}</p>}
     {page?.versions.length === 0 && !loading && <div className="mx-5 mb-6 rounded-xl bg-slate-50 px-5 py-7 text-center sm:mx-7">
       <History className="mx-auto mb-3 h-5 w-5 text-slate-400" aria-hidden />
-      <p className="text-sm font-medium text-slate-700">{$t("Пока нет сохранённых версий")}</p>
-      <p className="mt-1.5 text-xs leading-relaxed text-slate-500">{$t("Новые версии появятся здесь после загрузки прайса.")}</p>
+      <p className="text-sm font-medium text-slate-700">{$t("История прайса пуста")}</p>
+      <p className="mt-1.5 text-xs leading-relaxed text-slate-500">{$t("Загруженные версии прайса будут доступны здесь для восстановления.")}</p>
     </div>}
     {!!page?.versions.length && <>
       <div aria-hidden className="hidden grid-cols-[minmax(0,1fr)_160px_80px_140px] gap-4 border-y border-slate-100 bg-slate-50/70 px-7 py-2.5 text-xs font-medium text-slate-500 md:grid">
@@ -103,7 +103,7 @@ export function PriceHistory({ revision, onRestored, onBusy, disabled = false }:
           <div className="flex min-w-0 items-start gap-3">
             <FileSpreadsheet className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden />
             <div className="min-w-0"><p className="break-words text-sm font-medium text-slate-800">{v.fileName}</p>
-              {v.source !== "upload" && <p className="mt-1 text-xs text-slate-400">{$t(v.source === "restore" ? "Восстановленная версия" : "Снимок ранее загруженного прайса")}</p>}
+              {v.source !== "upload" && <p className="mt-1 text-xs text-slate-400">{$t(v.source === "restore" ? "Восстановленная версия" : "Ранее загруженная версия")}</p>}
             </div>
           </div>
           <div className="pl-7 text-xs text-slate-500 md:pl-0">{date(v.createdAt, $t.locale)}<span className="md:hidden"> · {$t("Позиций")}: {new Intl.NumberFormat($t.locale).format(v.itemCount)}</span></div>

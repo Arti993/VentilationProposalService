@@ -19,7 +19,7 @@ async function handlePOST(req: Request) {
   const actor = await getActor();
   if (!actor)
     return error(
-      "Для голосового ввода войдите в аккаунт или откройте демонстрационную смету.",
+      "Для голосового ввода войдите в аккаунт или начните расчёт без регистрации.",
       401,
     );
   if (req.headers.get("content-type")?.split(";")[0] !== "application/json")
@@ -83,7 +83,7 @@ async function handlePOST(req: Request) {
     );
   } catch {
     return error(
-      "Не удалось разобрать диктовку. Проверьте текст и попробуйте ещё раз.",
+      "Не удалось сформировать список оборудования. Проверьте текст и повторите попытку.",
       502,
     );
   }

@@ -83,7 +83,7 @@ export class VoiceCapture {
     try {
       if (!(await this.callbacks.authorize()))
         throw new Error(
-          "Для голосового ввода войдите в аккаунт или откройте демонстрационную смету.",
+          "Для голосового ввода войдите в аккаунт или начните расчёт без регистрации.",
         );
       if (generation !== this.generation) return;
       const stream = await navigator.mediaDevices.getUserMedia({

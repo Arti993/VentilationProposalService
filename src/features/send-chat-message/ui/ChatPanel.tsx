@@ -177,9 +177,9 @@ export function ChatPanel({
               <Sparkles className="h-5 w-5 text-accent-600" />
             </div>
             <div>
-              <p className="font-medium text-slate-900">{$t("Вопросы по смете и прайсу")}</p>
+              <p className="font-medium text-slate-900">{$t("Ассистент")}</p>
               <p className="mt-1.5 text-sm leading-relaxed text-slate-500">
-                {$t("Уточните наличие оборудования, стоимость или причины отсутствия цены.")}</p>
+                {$t("Найдите оборудование в прайсе, уточните стоимость и проверьте спорные позиции.")}</p>
             </div>
           </div>
         )}
@@ -216,15 +216,6 @@ export function ChatPanel({
               )}
             >
               {$t(renderText(m.text))}
-              {m.ms !== undefined && (
-                <p
-                  className={cn(
-                    "mt-2 text-2xs",
-                    m.role === "user" ? "text-slate-400" : "text-slate-400",
-                  )}
-                >
-                  {$t((m.ms / 1000).toFixed(1))} {$t(" с")}</p>
-              )}
             </div>
           </div>
         ))}
@@ -264,10 +255,7 @@ export function ChatPanel({
                       <span className={s.status === "done" ? "text-slate-500" : "text-slate-700"}>
                         {$t(s.label)}
                       </span>
-                      {s.ms !== undefined && (
-                        <span className="text-2xs text-slate-400">
-                          {$t((s.ms / 1000).toFixed(1))} {$t(" с")}</span>
-                      )}
+
                     </li>
                   ))}
                 </ul>

@@ -16,7 +16,7 @@ export function EstimateHistoryPage({ user }: UserMenuProps) {
     <h1 className="flex items-center gap-2.5 text-2xl font-semibold tracking-tight text-slate-900"><History className="h-5 w-5 text-accent-600" aria-hidden />{$t("История смет")}</h1>
     <Link prefetch={true} href="/app" className="btn-primary text-sm"><Plus className="h-4 w-4" aria-hidden />{$t("Новая смета")}</Link>
    </div>
-   <p className="mt-3 text-sm leading-relaxed text-slate-500">{$t("Проверенные сметы и отчёты по ним.")}</p>
+   <p className="mt-3 text-sm leading-relaxed text-slate-500">{$t("Сохранённые сметы, результаты расчёта и отчёты.")}</p>
    <EstimateHistoryList />
   </main>
  </div>;

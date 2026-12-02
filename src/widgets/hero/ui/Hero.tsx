@@ -42,7 +42,7 @@ export function Hero() {
         <div className="max-w-xl animate-slide-up">
           <h1 className="text-[2rem] font-semibold leading-[1.1] tracking-tight text-slate-900 sm:text-5xl lg:text-display">
             {$t("Коммерческое предложение")}{$t(" ")}
-            <span className="text-accent-600">{$t("по смете клиента")}</span>
+            <span className="block text-balance text-accent-600">{$t("по смете клиента").replace(" ", "\u00a0")}</span>
           </h1>
 
           <p className="mt-5 max-w-lg text-base leading-relaxed text-slate-600 sm:mt-6 sm:text-lg">

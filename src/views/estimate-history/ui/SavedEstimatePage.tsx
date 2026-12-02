@@ -29,7 +29,7 @@ export function SavedEstimatePage({ session, id, user }: { session: EstimateSess
      <Link prefetch={true} href="/app" className="btn-secondary text-sm"><Plus className="h-4 w-4" aria-hidden />{$t("Новая смета")}</Link>
     </div>
    </div>
-   <p className="text-sm text-slate-500">{$t("Результаты сохранены на момент проверки сметы.")}</p>
+   <p className="text-sm text-slate-500">{$t("Расчёт сохранён с ценами, действовавшими на дату проверки.")}</p>
    <EstimateTable positions={session.positions} />
   </main>
  </div>;

@@ -1,3 +1,4 @@
+import { positionReason } from "../../shared/lib/position-reason.ts";
 import type { Locale } from "../../shared/i18n/config.ts";
 import { makeTranslator } from "../../shared/i18n/messages.ts";
 import {
@@ -24,7 +25,7 @@ export async function buildEstimateReport(session: EstimateSession, locale: Loca
     }),
     ...session.positions.map(p => new TableRow({ children: [
       String(p.posNo),
-      [p.name, p.matchedName && p.matchedName !== p.name ? t("По прайсу: ") + p.matchedName : "", t(p.reason ?? "")].filter(Boolean).join("\n"),
+      [p.name, p.matchedName && p.matchedName !== p.name ? t("По прайсу: ") + p.matchedName : "", t(positionReason(p.reason))].filter(Boolean).join("\n"),
       String(p.qty), t(p.unit ?? "—"), t(STATUS_STYLES[p.status]?.label ?? "Требует проверки"),
       money(p.status === "priced" ? p.unitPrice : undefined),
       money(p.status === "priced" ? p.total : undefined),

@@ -30,7 +30,7 @@ export function CallToAction() {
             <h2 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
               {$t("Рассчитайте стоимость по смете")}</h2>
             <p className="mt-4 text-lg leading-relaxed text-accent-50/90">
-              {$t("Загрузите смету или выберите готовый пример. Для знакомства с сервисом доступен демонстрационный прайс.")}</p>
+              {$t("Загрузите смету или начните с примера расчёта.")}</p>
           </div>
 
           <div className="flex shrink-0 flex-wrap gap-3">

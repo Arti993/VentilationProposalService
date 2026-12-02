@@ -52,7 +52,7 @@ export const runtime = "nodejs";
   try {
     body = (await request.json()) as { status?: string };
   } catch {
-    return NextResponse.json({ ok: false, error: "Некорректный JSON" }, { status: 400 });
+    return NextResponse.json({ ok: false, error: "Не удалось прочитать запрос. Повторите действие." }, { status: 400 });
   }
 
   /**

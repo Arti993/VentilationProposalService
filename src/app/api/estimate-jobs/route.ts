@@ -14,7 +14,7 @@ import { jobActor, noStore } from "./_access";
     }));
     return Response.json({ ok: true, jobs: current.filter(Boolean) }, { headers: noStore });
   }
-  catch { return Response.json({ ok: false, error: "Не удалось загрузить текущие обработки." }, { status: 503 }); }
+  catch { return Response.json({ ok: false, error: "Не удалось загрузить список обрабатываемых смет." }, { status: 503 }); }
 }
 
 export const GET = withLocalizedResponse(handleGET);

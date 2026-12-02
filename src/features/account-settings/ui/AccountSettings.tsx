@@ -212,7 +212,7 @@ export function AccountSettings({ initialName, initialImage, email }: AccountSet
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
             <label htmlFor="account-name" className="mb-2 block text-xs font-medium text-slate-600">{$t("Имя")}</label>
-            <input id="account-name" type="text" value={name} onChange={(event) => { setName(event.target.value); setSaved(false); }} autoComplete="name" disabled={busy} className="field w-full !py-2.5 !text-sm" placeholder={$t("Как к вам обращаться")} />
+            <input id="account-name" type="text" value={name} onChange={(event) => { setName(event.target.value); setSaved(false); }} autoComplete="name" disabled={busy} className="field w-full !py-2.5 !text-sm" placeholder={$t("Имя")} />
           </div>
           <div>
             <label htmlFor="account-email" className="mb-2 block text-xs font-medium text-slate-600">{$t("Почта")}</label>
