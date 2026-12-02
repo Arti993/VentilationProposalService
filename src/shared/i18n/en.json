@@ -902,5 +902,6 @@
   "Пример прайса доступен только для просмотра": "The sample price list is read-only",
   "Автоматическое сопоставление временно недоступно. Проверьте позицию вручную.": "Automatic matching is temporarily unavailable. Please review this item manually.",
   "Соответствие не подтверждено. Проверьте параметры и выберите позицию прайса.": "The match could not be confirmed. Check the specifications and select an item from the price list.",
-  "Подходящие позиции в прайсе не найдены. Проверьте наименование и размеры.": "No suitable price list items were found. Check the item name and dimensions."
+  "Подходящие позиции в прайсе не найдены. Проверьте наименование и размеры.": "No suitable price list items were found. Check the item name and dimensions.",
+  "Действия": "Actions"
 }

@@ -16,6 +16,7 @@ interface DownloadProposalProps {
   /** На телефоне в шапке оставляем только иконку. */
   compact?: boolean;
   report?: boolean;
+  iconOnly?: boolean;
 }
 
 /**
@@ -30,6 +31,7 @@ export function DownloadProposal({
   className,
   compact = false,
   report = false,
+  iconOnly = false,
 }: DownloadProposalProps) {
   const $t = useT();
 
@@ -57,7 +59,7 @@ export function DownloadProposal({
         type="button"
         onClick={handle}
         disabled={disabled}
-        className={cn("btn-primary text-sm", compact && "px-2.5 sm:px-5")}
+        className={cn(iconOnly ? "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-accent-50 hover:text-accent-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 disabled:opacity-50" : "btn-primary text-sm", !iconOnly && compact && "px-2.5 sm:px-5")}
         aria-label={$t(busy ? "Подготовка документа" : label)}
         title={
           $t(report ? "Полный отчёт о проверке сметы в DOCX" : pricedCount === 0
@@ -68,18 +70,18 @@ export function DownloadProposal({
         {$t(busy ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" />
-            <span className={cn(compact && "hidden sm:inline")}>{$t("Подготовка…")}</span>
+            <span className={cn(iconOnly ? "sr-only" : compact && "hidden sm:inline")}>{$t("Подготовка…")}</span>
           </>
         ) : (
           <>
             <Download className="h-4 w-4" />
-            <span className={cn(compact && "hidden sm:inline")}>{$t(label)}</span>
+            <span className={cn(iconOnly ? "sr-only" : compact && "hidden sm:inline")}>{$t(label)}</span>
           </>
         ))}
       </button>
 
       {error && (
-        <p className="max-w-xs text-xs text-bad" role="alert">
+        <p className={cn("text-xs text-bad", iconOnly ? "max-w-40" : "max-w-xs")} role="alert">
           {$t(error)}
         </p>
       )}
