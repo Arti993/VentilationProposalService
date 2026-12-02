@@ -4,15 +4,14 @@ import { useT } from "@shared/i18n/useT";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "@shared/i18n/navigation";
-import { ArrowUpRight, FileText, Loader2, Search } from "lucide-react";
+import { FileText, Loader2, Search } from "lucide-react";
 import type { EstimateHistoryPage, SavedEstimate } from "@shared/lib/estimate-history";
-import { formatMoney } from "@shared/lib/cn";
 import { requestErrorMessage } from "@shared/lib/errors";
-import { DownloadProposal } from "@features/download-proposal";
+import { EstimateHistoryRows } from "./EstimateHistoryRows";
 
 import { ProcessingEstimates } from "./ProcessingEstimates";
 
-const date = (s: string, locale = "ru") => new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(s));
+
 
 export function EstimateHistoryList() {
   const $t = useT();
@@ -55,7 +54,7 @@ export function EstimateHistoryList() {
   }, [query.q, query.revision, load]);
 
   const refresh = useCallback(() => setQuery(previous => ({ ...previous, revision: previous.revision + 1 })), []);
-  return <div className="mt-8 space-y-5">
+  return <div className="mt-4 space-y-3">
     <ProcessingEstimates onSettled={refresh} />
     <form role="search" className="flex gap-2" onSubmit={event => {
       event.preventDefault();
@@ -74,21 +73,7 @@ export function EstimateHistoryList() {
     </div>}
 
     <div aria-busy={busy} className="space-y-3">
-      {items.map(item => <article key={item.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-        <div className="flex items-start gap-3 flex-wrap sm:flex-nowrap">
-          <span className="hidden rounded-xl bg-accent-50 p-2.5 text-accent-600 sm:block"><FileText className="h-5 w-5" aria-hidden /></span>
-          <div className="min-w-0 flex-1 basis-48">
-            <Link prefetch={true} href={`/app/${item.id}`} className="break-words text-base font-semibold text-slate-900 hover:text-accent-600">{item.name}</Link>
-            <p className="mt-1 text-xs text-slate-500"><time dateTime={item.createdAt}>{$t(date(item.createdAt, $t.locale))}</time></p>
-          </div>
-          <p className="shrink-0 text-sm font-semibold tabular text-slate-900 sm:text-base">{$t(formatMoney(item.totalSum, $t.locale))}</p>
-        </div>
-        <p className="mt-4 text-sm leading-relaxed text-slate-500">{$t("Позиций: ")}{$t(item.totalCount)} <span aria-hidden>·</span> {$t(" С ценой: ")}{$t(item.pricedCount)} <span aria-hidden>·</span> {$t(" Требуют внимания: ")}{$t(item.attentionCount)}</p>
-        <div className="mt-4 flex flex-wrap items-start gap-2 border-t border-slate-100 pt-4">
-          <Link prefetch={true} href={`/app/${item.id}`} className="btn-secondary text-sm">{$t("Открыть отчёт")}<ArrowUpRight className="h-4 w-4" aria-hidden /></Link>
-          <DownloadProposal sessionId={item.id} pricedCount={item.pricedCount} report />
-        </div>
-      </article>)}
+      {items.length > 0 && <EstimateHistoryRows items={items} />}
       {busy && <div role="status" className="flex items-center justify-center gap-2 py-8 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin" aria-hidden />{$t("Загружаем сметы…")}</div>}
       {!busy && !error && items.length === 0 && <div className="rounded-2xl border border-dashed border-slate-300 py-14 text-center">
         <FileText className="mx-auto h-8 w-8 text-slate-300" aria-hidden />
