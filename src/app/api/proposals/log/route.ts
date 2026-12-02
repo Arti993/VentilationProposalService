@@ -101,7 +101,7 @@ function unauthorized(): Response {
   try {
     body = (await req.json()) as typeof body;
   } catch {
-    return NextResponse.json({ ok: false, error: "Ожидается JSON." }, { status: 400 });
+    return NextResponse.json({ ok: false, error: "Не удалось прочитать запрос. Повторите действие." }, { status: 400 });
   }
 
   const id = Number(body.id);

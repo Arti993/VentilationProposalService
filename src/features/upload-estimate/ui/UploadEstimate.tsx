@@ -88,14 +88,14 @@ export function UploadEstimate({ onLoaded }: UploadEstimateProps) {
     await upload(file);
   };
 
-  const loadDemo = async (which: "office" | "warehouse") => {
+  const loadDemo = async () => {
     if (busy) return;
     setError(null);
     try {
-      const response = await fetch(`/api/demo-estimate?file=${which}`);
+      const response = await fetch("/api/demo-estimate?file=office");
       if (!response.ok) throw new Error("Не удалось открыть пример сметы.");
       const text = await response.text();
-      const name = which === "office" ? "estimate-office.txt" : "estimate-warehouse.csv";
+      const name = "estimate-office.txt";
       await upload(new File([text], name, { type: "text/plain" }));
     } catch (e) { setError(requestErrorMessage(e, "Не удалось открыть пример сметы.")); }
   };
@@ -221,7 +221,7 @@ export function UploadEstimate({ onLoaded }: UploadEstimateProps) {
 
       {/* Демо: пользователю не нужно искать файл, чтобы увидеть работу сервиса */}
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-slate-100 pt-3">
-        <span className="py-2 text-xs text-slate-500">{$t("Примеры смет:")}</span>
+        <span className="py-2 text-xs text-slate-500">{$t("Пример расчёта")}</span>
         {/*
           type="button" обязателен. Кнопки загрузки демо — не единственные
           кнопки на этом экране, и без явного типа браузер считает их
@@ -232,20 +232,10 @@ export function UploadEstimate({ onLoaded }: UploadEstimateProps) {
         <button
           type="button"
           className="min-h-9 px-1 text-xs font-medium text-accent-700 underline-offset-4 hover:underline disabled:opacity-40"
-          onClick={() => loadDemo("office")}
+          onClick={() => loadDemo()}
           disabled={busy}
         >
-          {$t("Офисная смета")}</button>
-        <span className="text-slate-300" aria-hidden>
-          ·
-        </span>
-        <button
-          type="button"
-          className="min-h-9 px-1 text-xs font-medium text-accent-700 underline-offset-4 hover:underline disabled:opacity-40"
-          onClick={() => loadDemo("warehouse")}
-          disabled={busy}
-        >
-          {$t("Смета склада")}</button>
+          {$t("Тестовая смета")}</button>
       </div>
       </>}
     </div>

@@ -1,4 +1,5 @@
 "use client";
+import { positionReason } from "@shared/lib/position-reason";
 import { useT } from "@shared/i18n/useT";
 
 
@@ -234,7 +235,7 @@ export function EstimateTable({
                 </p>
               )}
               {p.reason && (
-                <p className="mt-1 text-2xs leading-relaxed text-slate-500">{$t(p.reason)}</p>
+                <p className="mt-1 text-2xs leading-relaxed text-slate-500">{$t(positionReason(p.reason))}</p>
               )}
             </button>
 
@@ -290,7 +291,7 @@ export function EstimateTable({
                       {p.name}
                     </span>
                     {p.reason && (
-                      <span title={$t(p.reason)} className="text-slate-400">
+                      <span title={$t(positionReason(p.reason))} className="text-slate-400">
                         <Info className="h-3.5 w-3.5" aria-hidden />
                       </span>
                     )}
@@ -324,7 +325,7 @@ export function EstimateTable({
         <div className="px-4 py-12 text-center sm:py-14">
           <p className="text-sm font-medium text-slate-700">{$t("Ничего не найдено")}</p>
           <p className="mt-1 text-xs text-slate-500">
-            {$t(query ? `По запросу «${query}»` : "С таким фильтром")} {$t(" позиций нет")}</p>
+            {$t(query ? `По запросу «${query}»` : "По выбранным условиям")} {$t(" позиций нет")}</p>
         </div>
       )}
     </div>

@@ -165,7 +165,7 @@ export function validate(
   if (problems.length) {
     output = {
       ...output,
-      reason: `${output.reason} [постпроверка: ${problems.join("; ")}]`,
+      reason: "Соответствие не подтверждено. Проверьте параметры и выберите позицию прайса.",
     };
   }
 
@@ -175,7 +175,7 @@ export function validate(
 const FALLBACK: ResolverOutput = {
   priceId: null,
   confidence: 0,
-  reason: "LLM недоступен, требуется ручная проверка",
+  reason: "Автоматическое сопоставление временно недоступно. Проверьте позицию вручную.",
   needsHuman: true,
   offTopic: false,
 };
@@ -192,7 +192,7 @@ export async function resolveLine(
     return {
       priceId: null,
       confidence: 0,
-      reason: "Кандидатов из прайса не найдено",
+      reason: "Подходящие позиции в прайсе не найдены. Проверьте наименование и размеры.",
       needsHuman: true,
       offTopic: false,
     };
@@ -222,7 +222,7 @@ export async function resolveLine(
   } catch (e) {
     return {
       ...FALLBACK,
-      reason: `LLM недоступен, требуется ручная проверка (${String(e).slice(0, 80)})`,
+      reason: FALLBACK.reason,
     };
   }
 }

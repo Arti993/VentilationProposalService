@@ -93,7 +93,7 @@ const MAX_NOTE = 1000;
   try {
     body = (await request.json()) as FeedbackBody;
   } catch {
-    return NextResponse.json({ ok: false, error: "Некорректный JSON" }, { status: 400 });
+    return NextResponse.json({ ok: false, error: "Не удалось прочитать запрос. Повторите действие." }, { status: 400 });
   }
 
   const rawText = (body.rawText ?? "").trim();

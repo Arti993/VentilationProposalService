@@ -79,7 +79,7 @@ export function DictatedEstimate({
       if (!response.ok || data.ok !== true)
         throw new Error(
           data.error ??
-            "Не удалось разобрать диктовку. Проверьте текст и попробуйте ещё раз.",
+            "Не удалось сформировать список оборудования. Проверьте текст и повторите попытку.",
         );
       const preview = dictatedOutputSchema.parse({
         rows: data.rows,
@@ -92,7 +92,7 @@ export function DictatedEstimate({
         setError(
           requestErrorMessage(
             e,
-            "Не удалось разобрать диктовку. Проверьте текст и попробуйте ещё раз.",
+            "Не удалось сформировать список оборудования. Проверьте текст и повторите попытку.",
           ),
         );
     } finally {
@@ -190,10 +190,10 @@ export function DictatedEstimate({
             {parsing ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                {t("Разбираем позиции…")}
+                {t("Формируем список оборудования…")}
               </>
             ) : (
-              t("Разобрать позиции")
+              t("Сформировать список")
             )}
           </button>
         </div>

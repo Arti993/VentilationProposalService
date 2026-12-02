@@ -101,7 +101,7 @@ export async function POST(request: Request): Promise<Response> {
     try {
       parsed = JSON.parse(body);
     } catch {
-      return Response.json({ message: "Некорректный JSON." }, { status: 400 });
+      return Response.json({ message: "Не удалось прочитать запрос. Повторите действие." }, { status: 400 });
     }
     const problem = validateProfileUpdate(parsed);
     if (problem) return Response.json({ message: problem }, { status: 400 });

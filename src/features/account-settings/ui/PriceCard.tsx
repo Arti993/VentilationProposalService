@@ -22,14 +22,14 @@ export function PriceCard({ hasOwnPrice, fileName, itemCount, uploadedAt, total 
   return <section aria-labelledby="price-heading" className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-5 sm:px-7">
       <h2 id="price-heading" className="text-base font-semibold text-slate-900">{$t("Прайс-лист")}</h2>
-      <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${loaded ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>{loaded && <Check className="h-3 w-3" aria-hidden /> }{$t(loaded ? "Активен" : "Демонстрационный")}</span>
+      <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${loaded ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>{loaded && <Check className="h-3 w-3" aria-hidden /> }{$t(loaded ? "Активен" : "Пример")}</span>
     </div>
     <div className="grid gap-6 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10">
       <div className="min-w-0">
         <div className="flex items-start gap-3.5">
           <span className="rounded-xl border border-slate-100 bg-slate-50 p-3 text-accent-600"><FileSpreadsheet className="h-6 w-6" aria-hidden /></span>
           <div className="min-w-0 pt-0.5">
-            <p className="break-words text-sm font-semibold text-slate-900">{loaded ? shownName ?? $t("Текущий прайс") : $t("Демонстрационный прайс")}</p>
+            <p className="break-words text-sm font-semibold text-slate-900">{loaded ? shownName ?? $t("Текущий прайс") : $t("Пример прайса")}</p>
             {loaded && <p className="mt-1.5 text-xs text-slate-500">{$t("Позиций")}: {new Intl.NumberFormat($t.locale).format(shownCount)}{loaded && shownDate && <> · {shownDate}</>}</p>}
           </div>
         </div>
