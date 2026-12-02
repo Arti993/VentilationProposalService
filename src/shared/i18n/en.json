@@ -846,5 +846,8 @@
   "Загрузить файл": "Upload file",
   "уп": "packs",
   "кг": "kg",
-  "т": "t"
+  "т": "t",
+  "Пример расчёта": "Example calculation",
+  "Тестовая смета": "Sample estimate",
+  "Загрузите смету или начните с примера расчёта.": "Upload an estimate or start with an example calculation."
 }
